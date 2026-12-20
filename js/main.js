@@ -1,0 +1,73 @@
+// ============================================================
+// MAIN — UTILITIES / EVENTS / BOOT — tách từ index.html để quản lý riêng
+// ============================================================
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function escapeHtml(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function attachEvents(){
+  // Exercise IDE tabs
+  document.querySelectorAll('.ex-ide-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const exId = tab.dataset.exId;
+      const tabName = tab.dataset.exTab;
+      switchExTab(exId, tabName);
+    });
+  });
+  
+  // Auto-save exercise code
+  document.querySelectorAll('[id^="ex-code-"]').forEach(editor => {
+    editor.addEventListener('input', () => {
+      const exId = editor.id.replace('ex-code-','');
+      const lessonKey = STATE.currentLesson;
+      Progress.update('default', u => {
+        u.codeStorage[`${lessonKey}_${exId}_${getLang()}`] = editor.value;
+      });
+      const __sn = document.getElementById('stale-' + exId);
+      if(__sn) __sn.style.display = 'inline-flex';
+    });
+    setupIDE(editor);
+  });
+
+  // Scratch .sb3 dropzone
+  document.querySelectorAll('[id^="sb3-drop-"]').forEach(zone => {
+    const exId = zone.id.replace('sb3-drop-','');
+    const fileInput = document.getElementById('sb3-file-' + exId);
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('drag');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) handleSb3Files(f, exId);
+    });
+    zone.addEventListener('click', () => { if(fileInput) fileInput.click(); });
+    if(fileInput) fileInput.addEventListener('change', () => {
+      if(fileInput.files && fileInput.files[0]) handleSb3Files(fileInput.files[0], exId);
+      fileInput.value = '';
+    });
+  });
+}
+
+window.addEventListener('hashchange', () => {
+  const hash = location.hash || '#/';
+  if(hash === '#/' || hash === '') STATE.currentView = 'home';
+  else if(hash === '#/hoc') STATE.currentView = 'lesson';
+  render();
+});
+
+// Expose functions
+window.navigate = navigate;
+window.completeLesson = completeLesson;
+window.runExercise = runExercise;
+window.submitExercise = submitExercise;
+window.downloadExerciseCode = downloadExerciseCode;
+window.resetExerciseCode = resetExerciseCode;
+window.downloadText = downloadText;
+
+// Initial render
+render();
