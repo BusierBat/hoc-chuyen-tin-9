@@ -1,5 +1,8 @@
-// EXAMS data structure for Phase 4: Practice Exam Mode
-// Each exam references existing EXERCISES by lessonKey+exId, with timeLimit and fileConfig
+// ============================================================
+// EXAMS — Luyện thử đề (Phase 4-6)
+// Tái dùng: EXERCISES (data.js), compileAndRun/stripAnsi/hintFor (judge.js),
+//           Progress/localStorage (state.js), createZipBlob (ide.js)
+// ============================================================
 
 const EXAMS = {
   "exam1": {
@@ -7,7 +10,7 @@ const EXAMS = {
     timeLimit: 60, // phút
     exercises: [
       { lessonKey: "2.3", exId: "ex1", fileConfig: { inp: "bai1.inp", out: "bai1.out" } },
-      { lessonKey: "2.3", exId: "ex2", fileConfig: { inp: "bai2.inp", out: "bai2.out" } },
+      { lessonKey: "2.4", exId: "ex1", fileConfig: { inp: "bai2.inp", out: "bai2.out" } },
       { lessonKey: "3.1", exId: "ex1", fileConfig: { inp: "bai3.inp", out: "bai3.out" } },
       { lessonKey: "3.2", exId: "ex1", fileConfig: { inp: "bai4.inp", out: "bai4.out" } },
       { lessonKey: "3.3", exId: "ex1", fileConfig: { inp: "bai5.inp", out: "bai5.out" } }
@@ -53,163 +56,236 @@ const EXAMS = {
   }
 };
 
-// Storage for exam session data
-const examCodeStorage = {};
-const examHistory = [];
+// ============================================================
+// PHASE 6: BẢO TOÀN TRẠNG THÁI
+// - Code: persist localStorage qua Progress → khôi phục khi tải lại trang
+// - Terminal: giữ output khi chuyển tab (in-memory, bản chất ephemeral)
+// - File đang mở (câu đang sửa): STATE.examActiveQuestion → scroll về vị trí cũ
+// ============================================================
 
-// Helper functions
-function getExamCode(examId, exIndex) {
-  const key = `${examId}_${exIndex}`;
-  return examCodeStorage[key] || '';
+function loadExamStorage(){
+  try {
+    const p = (typeof getProgress === 'function') ? (getProgress() || {}) : {};
+    return { code: p.examCodeStorage || {}, history: p.examHistory || {} };
+  } catch(e) { return { code: {}, history: {} }; }
 }
 
-function saveExamCode(examId, exIndex, code) {
-  const key = `${examId}_${exIndex}`;
+const examCodeStorage = loadExamStorage().code;   // { "exam1_0": "<code>", ... }
+const examHistory = loadExamStorage().history;     // { "exam1": [session, ...], ... } (append, max 50/đề)
+const examTerminalStorage = {};                   // { "exam1_0": "<html>", ... }
+
+function getExamCode(examId, exIndex){
+  return examCodeStorage[examId + '_' + exIndex] || '';
+}
+
+// Auto-save: ghi bộ nhớ + localStorage (gọi từ oninput của editor)
+function saveExamCode(examId, exIndex, code){
+  const key = examId + '_' + exIndex;
   examCodeStorage[key] = code;
+  try {
+    Progress.update('default', u => {
+      u.examCodeStorage = u.examCodeStorage || {};
+      u.examCodeStorage[key] = code;
+    });
+  } catch(e) {}
 }
 
-function submitExamAnswer(examId, exIndex, code) {
-  const exam = EXAMS[examId];
-  if (!exam || exIndex >= exam.exercises.length) return null;
-  
-  const exercise = exam.exercises[exIndex];
-  const lessonKey = exercise.lessonKey;
-  const exId = exercise.exId;
-  
-  // Get exercise data from global EXERCISES
-  const exerciseData = EXERCISES[lessonKey]?.find(ex => ex.id === exId);
-  if (!exerciseData) return null;
-  
-  // Run compilation and execution
-  return compileAndRun(code, exercise.tests[0]?.input || '');
+function setExamTerminal(examId, exIndex, html){
+  examTerminalStorage[examId + '_' + exIndex] = html;
+}
+function getExamTerminal(examId, exIndex){
+  return examTerminalStorage[examId + '_' + exIndex] || '';
 }
 
-function getExamResults(examId) {
-  const exam = EXERCISES[examId];
-  if (!exam) return [];
-  
-  return exam.exercises.map((ex, idx) => {
-    const key = `${examId}_${idx}`;
-    const code = examCodeStorage[key];
+// ============================================================
+// PHASE 8: LỊCH SỬ NỘP — append phiên mới, KHÔNG ghi đè phiên cũ
+// ============================================================
+
+function appendExamSession(examId, session){
+  if(!examHistory[examId]) examHistory[examId] = [];
+  examHistory[examId].push(session);
+  if(examHistory[examId].length > 50){
+    examHistory[examId] = examHistory[examId].slice(-50);
+  }
+  try {
+    Progress.update('default', u => {
+      u.examHistory = u.examHistory || {};
+      u.examHistory[examId] = examHistory[examId];
+    });
+  } catch(e) {}
+}
+
+// 17.6: thời gian đúng định dạng HH:MM:SS DD/MM/YYYY
+function formatExamTime(ts){
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, '0');
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) +
+         ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+}
+
+// Chấm 1 câu (logic y hệt submitExercise trong judge.js, kể cả __ANY__)
+async function gradeExamQuestion(ex, code){
+  const lessonEx = EXERCISES[ex.lessonKey]
+    ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
+    : null;
+  if(!lessonEx || !code){
     return {
-      index: idx,
-      exercise: ex,
-      code: code,
-      submitted: !!code
+      lessonKey: ex.lessonKey, exId: ex.exId, skipped: !code,
+      passed: false, score: 0, passedCount: 0,
+      totalTests: lessonEx ? lessonEx.tests.length : 0,
+      testResults: [], compileError: null
     };
-  });
-}
-
-function createExamZip(examId) {
-  const exam = EXAMS[examId];
-  if (!exam) return null;
-  
-  const files = [];
-  let totalSize = 0;
-  
-  exam.exercises.forEach((ex, idx) => {
-    const key = `${examId}_${idx}`;
-    const code = examCodeStorage[key];
-    if (code) {
-      const filename = `${examId}_baitu_${idx + 1}.${getLang().extension}`;
-      files.push({
-        name: filename,
-        content: code,
-        size: code.length
+  }
+  const testResults = [];
+  let passedCount = 0;
+  let compileError = null;
+  for(let i = 0; i < lessonEx.tests.length; i++){
+    const test = lessonEx.tests[i];
+    let data;
+    try {
+      data = await compileAndRun(code, test.input);
+    } catch(err){
+      testResults.push({
+        testIdx: i, input: test.input, expected: test.expected,
+        actual: '[ERROR: ' + (err.message || err) + ']', passed: false
       });
-      totalSize += code.length;
+      continue;
     }
-  });
-  
+    if(data && data.code !== 0 && !data.executed){
+      compileError = stripAnsi(
+        ((data.buildResult && data.buildResult.stderr) || data.stderr || [])
+          .map(s => s.text).join('\n')
+      ).replace(/<source>/g, 'main.cpp');
+      testResults.push({
+        testIdx: i, input: test.input, expected: test.expected,
+        actual: '[COMPILE ERROR]', passed: false, hint: hintFor(test.hint)
+      });
+      continue;
+    }
+    const actual = data ? (data.stdout || []).map(s => s.text).join('').replace(/\n+$/,'') : '';
+    const passed = test.expected === '__ANY__'
+      ? actual.trim().length > 0
+      : (actual.trim() === test.expected.trim());
+    if(passed) passedCount++;
+    testResults.push({
+      testIdx: i, input: test.input,
+      expected: test.expected === '__ANY__' ? '(bất kỳ)' : test.expected,
+      actual: actual, passed: passed, hint: hintFor(test.hint)
+    });
+  }
+  const totalTests = lessonEx.tests.length;
+  const score = totalTests > 0 ? Math.round((passedCount / totalTests) * lessonEx.points * 10) / 10 : 0;
   return {
-    examId: examId,
-    examName: exam.name,
-    files: files,
-    totalSize: totalSize
+    lessonKey: ex.lessonKey, exId: ex.exId,
+    passed: passedCount === totalTests,
+    score: score,
+    passedCount: passedCount,
+    totalTests: totalTests,
+    testResults: testResults,
+    compileError: compileError
   };
 }
 
-// Phase 5: Create exam files (.INP/.OUT)
-function createExamFiles(examId) {
+// Nộp & chấm cả đề: chấm từng test từng câu → tạo phiên mới (append)
+async function submitAllExamAnswers(examId){
   const exam = EXAMS[examId];
-  if (!exam) return [];
-  
+  if(!exam) return;
+  const results = [];
+  let totalScore = 0, maxScore = 0;
+  for(let idx = 0; idx < exam.exercises.length; idx++){
+    const ex = exam.exercises[idx];
+    const code = getExamCode(examId, idx);
+    const r = await gradeExamQuestion(ex, code);
+    results.push(r);
+    const lessonEx = EXERCISES[ex.lessonKey]
+      ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
+      : null;
+    if(lessonEx){
+      totalScore += r.score;
+      maxScore += lessonEx.points;
+    }
+  }
+  appendExamSession(examId, {
+    at: Date.now(),
+    lang: (typeof getLang === 'function') ? getLang() : 'cpp',
+    score: totalScore,
+    maxScore: maxScore,
+    passedCount: results.filter(r => r.passed).length,
+    total: results.length,
+    results: results
+  });
+  STATE.examLastSession = examHistory[examId].length - 1;
+  STATE.examTab = 'results';
+  render();
+}
+
+// ============================================================
+// PHASE 9: LÀM LẠI BÀI — phiên mới, GIỮ code cũ, GIỮ lịch sử cũ
+// ============================================================
+
+function retryExam(examId){
+  STATE.examLastSession = null; // lần nộp kế tiếp tạo phiên mới
+  STATE.examTab = 'submit';
+  render();
+}
+
+// ============================================================
+// PHASE 5: QUẢN LÝ FILE .INP/.OUT theo cấu hình từng câu
+// ============================================================
+
+// Tạo đủ file .INP (từ test input) + .OUT (placeholder) cho mọi câu
+function createExamFiles(examId){
+  const exam = EXAMS[examId];
+  if(!exam) return [];
   const files = [];
   exam.exercises.forEach((ex, idx) => {
-    const lessonEx = EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId);
-    if (!lessonEx) return;
-    
-    // Create .INP file
-    const inpContent = lessonEx.tests[0]?.input || '';
-    files.push({
-      name: ex.fileConfig.inp,
-      content: inpContent,
-      type: 'input'
-    });
-    
-    // Create .OUT file (placeholder - sẽ được fill sau khi chấm)
-    files.push({
-      name: ex.fileConfig.out,
-      content: '',
-      type: 'output'
-    });
+    const lessonEx = EXERCISES[ex.lessonKey]
+      ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
+      : null;
+    const inpContent = lessonEx ? (lessonEx.tests[0] ? lessonEx.tests[0].input : '') : '';
+    files.push({ name: ex.fileConfig.inp, content: inpContent, type: 'input', qIdx: idx });
+    files.push({ name: ex.fileConfig.out, content: '', type: 'output', qIdx: idx });
   });
-  
   return files;
 }
 
-// Create ZIP with .INP/.OUT files
-function createExamZipWithFiles(examId) {
+// ZIP: code + .INP + .OUT cho từng câu (17.8: không chứa test ẩn / đáp án chuẩn)
+function createExamZipWithFiles(examId){
   const exam = EXAMS[examId];
-  if (!exam) return null;
-  
+  if(!exam) return null;
   const files = [];
-  const langExt = getLang().extension;
-  
+  const langExt = (typeof langInfo === 'function') ? langInfo().ext : 'cpp';
   exam.exercises.forEach((ex, idx) => {
-    // Code file
+    const lessonEx = EXERCISES[ex.lessonKey]
+      ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
+      : null;
+    const inpContent = lessonEx ? (lessonEx.tests[0] ? lessonEx.tests[0].input : '') : '';
+    const base = ex.fileConfig.inp.replace(/\.inp$/, '');
     const code = getExamCode(examId, idx);
-    if (code) {
-      files.push({
-        name: ex.fileConfig.inp.replace('.inp', '') + '_code.' + langExt,
-        content: code
-      });
+    if(code){
+      files.push({ name: base + '_code.' + langExt, content: code });
     }
-    
-    // .INP file
-    const lessonEx = EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId);
-    if (lessonEx) {
-      const inpContent = lessonEx.tests[0]?.input || '';
-      files.push({
-        name: ex.fileConfig.inp,
-        content: inpContent
-      });
-    }
-    
-    // .OUT file (empty - user fill after running)
-    files.push({
-      name: ex.fileConfig.out,
-      content: ''
-    });
+    files.push({ name: ex.fileConfig.inp, content: inpContent });
+    files.push({ name: ex.fileConfig.out, content: '' });
   });
-  
-  return {
-    examId: examId,
-    examName: exam.name,
-    files: files
-  };
+  return { examId: examId, examName: exam.name, files: files };
 }
 
-// Export to global scope
+// Export (views.js gọi sau khi load)
 window.EXAMS = EXAMS;
 window.examCodeStorage = examCodeStorage;
 window.examHistory = examHistory;
+window.examTerminalStorage = examTerminalStorage;
 window.getExamCode = getExamCode;
 window.saveExamCode = saveExamCode;
-window.submitExamAnswer = submitExamAnswer;
-window.getExamResults = getExamResults;
+window.setExamTerminal = setExamTerminal;
+window.getExamTerminal = getExamTerminal;
+window.appendExamSession = appendExamSession;
+window.formatExamTime = formatExamTime;
+window.gradeExamQuestion = gradeExamQuestion;
+window.submitAllExamAnswers = submitAllExamAnswers;
+window.retryExam = retryExam;
 window.createExamFiles = createExamFiles;
 window.createExamZipWithFiles = createExamZipWithFiles;
-window.createExamZip = createExamZip;
 
-console.log('AlgoPath exams module loaded (Phase 5: .INP/.OUT files)');
+console.log('AlgoPath exams module loaded (Phase 4-6: state persistence + real grading)');
