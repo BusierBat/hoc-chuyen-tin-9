@@ -135,6 +135,16 @@
     .lesson{overflow-x:hidden}
     .lesson table{display:block;overflow-x:auto;max-width:100%}
   }
+
+  /* Exam Practice CSS */
+  .exam-code-input{min-height:200px;font-size:13px;background:#0a0e1a;color:#e2e8f0;border:1px solid var(--line);border-radius:.5rem;padding:.8rem;font-family:'JetBrains Mono',monospace;white-space:pre;overflow-y:auto;width:100%;resize:vertical}
+  .exam-code-input:focus{outline:none;border-color:var(--accent)}
+  .exam-terminal{background:#050814;border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin-top:.5rem}
+  .exam-terminal-output{font-size:.82rem;font-family:'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto;min-height:40px}
+  .exam-question{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem;margin-bottom:1rem}
+  .exam-submit-section{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem;margin-bottom:1rem}
+  .exam-history{margin-top:1rem}
+
 </style>
 </head>
 
@@ -151,6 +161,7 @@
 <script src="js/ide.js"></script>
 <script src="js/judge.js"></script>
 <script src="js/sb3.js"></script>
+<script src="js/exams.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

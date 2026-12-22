@@ -80,5 +80,16 @@ window.downloadExerciseCode = downloadExerciseCode;
 window.resetExerciseCode = resetExerciseCode;
 window.downloadText = downloadText;
 
+// Exam functions
+window.switchExamTab = switchExamTab;
+window.saveExamAnswer = saveExamAnswer;
+window.submitExamAnswer = submitExamAnswer;
+window.clearExamTerminal = clearExamTerminal;
+window.submitAllExamAnswers = submitAllExamAnswers;
+window.retryExam = retryExam;
+window.downloadExamZip = downloadExamZip;
+window.getExamCode = getExamCode;
+window.saveExamCode = saveExamCode;
+
 // Initial render
 render();

@@ -7,6 +7,10 @@
 function navigate(view, params={}){
   STATE.currentView = view;
   if(params.lesson) STATE.currentLesson = params.lesson;
+  if(params.exam) {
+    STATE.examId = params.exam;
+    STATE.examTab = 'questions';
+  }
   render();
   window.scrollTo(0,0);
   const __sc = document.querySelector('.lesson.scroll');
@@ -119,6 +123,7 @@ function renderMain(){
   switch(STATE.currentView){
     case 'home': return renderHome();
     case 'lesson': return renderLesson();
+    case 'exam': return renderExam();
     default: return renderHome();
   }
 }
@@ -178,6 +183,23 @@ function renderHome(){
             <div class="text-xs text-[var(--muted)]">${chapPercent}% hoàn thành</div>
           </div>`;
         }).join('')}
+      </div>
+
+      <!-- EXAM PRACTICE SECTION -->
+      <h2 class="text-2xl font-bold mb-4">${svgIc('target',16)} Luyện thử đề</h2>
+      <p class="text-sm text-[var(--muted)] mb-4">Thi thử trực tiếp với các đề bài tổng hợp. Mỗi đề gồm nhiều câu hỏi, có thời gian quy định và chấm điểm tự động.</p>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        ${Object.entries(EXAMS).map(([examId, exam]) => `
+          <div class="chapter-card" onclick="navigate('exam',{exam:'${examId}'})">
+            <div class="flex items-start justify-between mb-2">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-red-400 flex items-center justify-center font-black text-white">${svgIc('file',14)}</div>
+              <span class="text-xs text-[var(--warn)]">${exam.timeLimit} phút</span>
+            </div>
+            <h3 class="font-bold mb-2 text-sm leading-snug">${exam.name}</h3>
+            <div class="text-xs text-[var(--muted)]">${exam.exercises.length} câu hỏi</div>
+            <div class="text-xs text-[var(--muted)]">${exam.description}</div>
+          </div>
+        `).join('')}
       </div>
     </div>
   </div>`;
@@ -412,3 +434,281 @@ function renderFailedTests(result, exId){
     </div>
   </div>`;
 }
+
+
+
+
+/* ============================================================
+   EXAM VIEW
+   ============================================================ */
+
+function renderExam(){
+  const examId = STATE.examId;
+  const exam = EXAMS[examId];
+  if(!exam) return '<div class="error">Đề thi không tồn tại</div>';
+  
+  const activeTab = STATE.examTab || 'questions';
+  
+  return `<div class="fade-in max-w-[1500px] mx-auto px-4 lg:px-8 py-6">
+    <div class="glass rounded-xl p-6 mb-4">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-[var(--warn)]">${svgIc('target',24)}</span>
+        <h1 class="text-2xl font-black">${exam.name}</h1>
+        <span class="chip">${exam.timeLimit} phút</span>
+        <span class="chip">${exam.exercises.length} câu hỏi</span>
+      </div>
+      <p class="text-sm text-[var(--muted)] mb-4">${exam.description}</p>
+      
+      <!-- TABS -->
+      <div class="flex gap-2 mb-4">
+        <button class="btn btn-ghost ${activeTab==='questions'?'active':''}" onclick="switchExamTab('questions')">📋 Đề bài</button>
+        <button class="btn btn-ghost ${activeTab==='submit'?'active':''}" onclick="switchExamTab('submit')">💻 Nộp bài</button>
+        <button class="btn btn-ghost ${activeTab==='results'?'active':''}" onclick="switchExamTab('results')">📊 Kết quả</button>
+      </div>
+      
+      <!-- TAB CONTENT -->
+      <div class="exam-tab-content">
+        ${activeTab==='questions' ? renderExamQuestions(exam) : ''}
+        ${activeTab==='submit' ? renderExamSubmit(exam, examId) : ''}
+        ${activeTab==='results' ? renderExamResults(exam, examId) : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderExamQuestions(exam){
+  return exam.exercises.map((ex, idx) => {
+    const lessonEx = EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId);
+    if(!lessonEx) return '';
+    
+    return `
+      <div class="exam-question glass rounded-lg p-4 mb-4">
+        <div class="flex items-start justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[var(--accent2)] font-black">Câu ${idx+1}.</span>
+            <h3 class="font-bold">${lessonEx.title}</h3>
+            <span class="chip text-[var(--warn)]">${lessonEx.points} điểm</span>
+          </div>
+        </div>
+        
+        <div class="text-sm text-[var(--muted)] mb-3">${descFor(lessonEx.desc)}</div>
+        
+        <div class="glass rounded-lg p-3 mb-3">
+          <div class="text-xs font-bold text-[var(--accent2)] mb-2">${svgIc('file',12)} Yêu cầu nhập xuất:</div>
+          <ul class="text-xs text-[var(--muted)] space-y-1">
+            <li>• File input: <code>${ex.fileConfig.input}</code></li>
+            <li>• File output: <code>${ex.fileConfig.output}</code></li>
+            <li>• Time limit: ${exam.timeLimit} phút (cho cả đề)</li>
+          </ul>
+        </div>
+        
+        <div class="text-xs text-[var(--muted)]">
+          <strong>${svgIc('bolt',12)} Hint:</strong> ${hintFor(lessonEx)}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderExamSubmit(exam, examId){
+  const langExt = getLang().extension;
+  
+  return exam.exercises.map((ex, idx) => {
+    const lessonEx = EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId);
+    if(!lessonEx) return '';
+    
+    const savedCode = getExamCode(examId, idx) || lessonEx.starterCode;
+    
+    return `
+      <div class="exam-submit-section glass rounded-lg p-4 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[var(--accent2)] font-black">Câu ${idx+1}.</span>
+            <span class="ml-2 text-sm">${lessonEx.title}</span>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-ghost text-xs" onclick="saveExamAnswer('${examId}', ${idx})">${svgIc('save',12)} Lưu</button>
+            <button class="btn btn-primary text-xs" onclick="submitExamAnswer('${examId}', ${idx})">${svgIc('send',12)} Chạy thử</button>
+          </div>
+        </div>
+        
+        <!-- Code Editor -->
+        <div class="exam-code-editor">
+          <div class="ex-ide-header">
+            <div class="ex-ide-tabs">
+              <div class="ex-ide-tab active">Code</div>
+            </div>
+          </div>
+          <textarea id="exam-code-${idx}" class="exam-code-input" 
+                  oninput="saveExamCode('${examId}', ${idx}, this.value)" 
+                  spellcheck="false" 
+                  style="min-height:200px;font-size:13px;">${savedCode}</textarea>
+        </div>
+        
+        <!-- Terminal -->
+        <div class="exam-terminal">
+          <div class="ex-terminal-header">
+            <span class="text-sm font-bold">${svgIc('send',14)} Terminal</span>
+            <button class="btn btn-ghost text-xs" onclick="clearExamTerminal('${examId}', ${idx})">${svgIc('trash',12)}</button>
+          </div>
+          <div id="exam-terminal-${idx}" class="exam-terminal-output"></div>
+        </div>
+      </div>
+    `;
+  }).join('') + `
+    <div class="flex justify-end gap-3 mt-6">
+      <button class="btn btn-ghost" onclick="navigate('home')">${svgIc('back',14)} Hủy</button>
+      <button class="btn btn-primary" onclick="submitAllExamAnswers('${examId}')">${svgIc('send',14)} Nộp & Chấm</button>
+    </div>
+  `;
+}
+
+function renderExamResults(exam, examId){
+  const results = examHistory[examId] || [];
+  const totalPoints = exam.exercises.reduce((sum, ex) => {
+    return sum + (EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId)?.points || 0);
+  }, 0);
+  
+  const score = results.reduce((sum, r) => sum + (r.score || 0), 0);
+  
+  return `
+    <div class="glass rounded-lg p-4 mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <div class="text-sm text-[var(--muted)]">Điểm số</div>
+          <div class="text-3xl font-black text-[var(--good)]">${score}/${totalPoints}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-sm text-[var(--muted)]">Số câu đạt</div>
+          <div class="text-2xl font-bold">${results.filter(r => r.passed).length}/${exam.exercises.length}</div>
+        </div>
+      </div>
+      
+      <div class="flex gap-3 mb-4">
+        <button class="btn btn-ghost text-xs" onclick="downloadExamZip('${examId}')">${svgIc('download',14)} Tải ZIP</button>
+        <button class="btn btn-ghost text-xs" onclick="retryExam('${examId}')">${svgIc('redo',14)} Làm lại</button>
+      </div>
+      
+      <div class="text-sm text-[var(--muted)] mb-2">Lịch sử nộp:</div>
+      <div class="exam-history">
+        ${results.map((r, idx) => `
+          <div class="glass rounded-lg p-2 mb-2">
+            <div class="text-xs text-[var(--muted)]">Câu ${idx+1}: ${EXERCISES[r.lessonKey]?.find(e => e.id === r.exId)?.title}</div>
+            <div class="text-sm">
+              ${r.passed ? '<span class="text-[var(--good)]">✓ Đạt</span>' : '<span class="text-[var(--bad)]">✗ Chưa đạt</span>'}
+              — ${r.score} điểm
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function switchExamTab(tab){
+  STATE.examTab = tab;
+  renderMain();
+}
+
+function saveExamAnswer(examId, exIndex){
+  const code = document.getElementById('exam-code-' + exIndex)?.value || '';
+  saveExamCode(examId, exIndex, code);
+  alert('Đã lưu code cho câu ' + (exIndex + 1));
+}
+
+function submitExamAnswer(examId, exIndex){
+  const code = document.getElementById('exam-code-' + exIndex)?.value || '';
+  saveExamCode(examId, exIndex, code);
+  
+  const exam = EXAMS[examId];
+  const exercise = exam.exercises[exIndex];
+  const lessonEx = EXERCISES[exercise.lessonKey]?.find(e => e.id === exercise.exId);
+  
+  compileAndRun(code, exercise.tests[0]?.input || '')
+    .then(result => {
+      const terminal = document.getElementById('exam-terminal-' + exIndex);
+      terminal.innerHTML = formatOutput(result);
+    });
+}
+
+function clearExamTerminal(examId, exIndex){
+  document.getElementById('exam-terminal-' + exIndex).innerHTML = '';
+}
+
+function submitAllExamAnswers(examId){
+  const exam = EXAMS[examId];
+  const results = [];
+  
+  exam.exercises.forEach((ex, idx) => {
+    const code = getExamCode(examId, idx);
+    if(code) {
+      const lessonEx = EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId);
+      results.push({
+        lessonKey: ex.lessonKey,
+        exId: ex.exId,
+        score: 0,
+        passed: false,
+        testResults: [],
+        compileError: null
+      });
+    }
+  });
+  
+  examHistory[examId] = results;
+  STATE.examTab = 'results';
+  renderMain();
+}
+
+function retryExam(examId){
+  examHistory[examId] = [];
+  STATE.examTab = 'submit';
+  renderMain();
+}
+
+function downloadExamZip(examId){
+  const exam = EXAMS[examId];
+  const files = [];
+  
+  exam.exercises.forEach((ex, idx) => {
+    const code = getExamCode(examId, idx);
+    if(code) {
+      const langExt = getLang().extension;
+      files.push({
+        name: `${examId}_baitu_${idx + 1}.${langExt}`,
+        content: code
+      });
+    }
+  });
+  
+  if(files.length === 0) {
+    alert('Chưa có code nào để tải');
+    return;
+  }
+  
+  const zipBlob = createZipBlob(files);
+  const url = URL.createObjectURL(zipBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${examId}_bailam.zip`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Expose to window
+window.renderExam = renderExam;
+window.renderExamQuestions = renderExamQuestions;
+window.renderExamSubmit = renderExamSubmit;
+window.renderExamResults = renderExamResults;
+window.switchExamTab = switchExamTab;
+window.saveExamAnswer = saveExamAnswer;
+window.submitExamAnswer = submitExamAnswer;
+window.clearExamTerminal = clearExamTerminal;
+window.submitAllExamAnswers = submitAllExamAnswers;
+window.retryExam = retryExam;
+window.downloadExamZip = downloadExamZip;
+window.getExamCode = getExamCode;
+window.saveExamCode = saveExamCode;
+
+console.log('AlgoPath exam views loaded');
