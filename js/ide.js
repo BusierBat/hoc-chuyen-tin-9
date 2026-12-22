@@ -222,7 +222,7 @@ function renderExerciseHistory(exId){
   // Hiển thị (mới nhất ở trên)
   let html = '<div class="space-y-2">';
   filtered.slice().reverse().forEach((h, idx) => {
-    const time = new Date(h.at).toLocaleString('vi-VN');
+    const time = h.at ? new Date(h.at).toLocaleString('vi-VN') : 'Không rõ';
     const status = h.passed ? '<span class="text-[var(--good)]">✓ ĐẠT</span>' : '<span class="text-[var(--bad)]">✗ CHƯA ĐẠT</span>';
     html += `
       <div class="p-2 rounded bg-[rgba(0,0,0,.03)] border border-[var(--border)]">
@@ -231,7 +231,7 @@ function renderExerciseHistory(exId){
           ${status}
         </div>
         <div class="text-xs mt-1">
-          Điểm: <b>${h.score.toFixed(1)}/10</b> · Test: ${h.passedCount}/${h.totalTests}
+          Điểm: <b>${(h.score||0).toFixed(1)}/10</b> · Test: ${h.passedCount||0}/${h.totalTests||0}
         </div>
       </div>
     `;
