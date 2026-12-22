@@ -46,10 +46,10 @@ function renderHeader(){
     <div class="max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-6">
         <a href="#" onclick="navigate('home');return false;" class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-black text-[#0b1020]">C+</div>
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-black text-[#0b1020]">AP</div>
           <div>
-            <div class="font-bold text-sm">CPP Academy</div>
-            <div class="text-[10px] text-[var(--muted)] -mt-0.5">Luyện thi chuyên Tin</div>
+            <div class="font-bold text-sm">AlgoPath</div>
+            <div class="text-[10px] text-[var(--muted)] -mt-0.5">Luyện thi Tin học</div>
           </div>
         </a>
         <nav class="hidden md:flex items-center gap-1 text-sm">
@@ -136,7 +136,7 @@ function renderHome(){
       <div class="fade-in">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--panel)] border border-[var(--line)] text-xs text-[var(--muted)] mb-4">
           <span class="text-[var(--good)]">●</span>
-          Chào mừng bạn đến với CPP Academy!
+          Chào mừng bạn đến với AlgoPath!
         </div>
         <h1 class="text-4xl md:text-5xl font-black leading-tight mb-4">
           <span class="bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">Học chuyên Tin ${langInfo().name}</span>
@@ -304,7 +304,8 @@ function renderExercisesSection(lessonKey, exercises, currentScore, passed){
           : `<span class="ex-status pending">${svgIc('dot',10)} Chưa làm</span>`;
         
         const savedCode = codeStorage[`${lessonKey}_${ex.id}_${getLang()}`] || starterFor(getLang(), ex);
-        
+        const savedInput = codeStorage[`${lessonKey}_${ex.id}_${getLang()}_input`] || '';
+
         return `
         <div class="ex-card ${statusClass}" id="ex-card-${ex.id}">
           <div class="ex-header">
@@ -324,13 +325,13 @@ function renderExercisesSection(lessonKey, exercises, currentScore, passed){
             </div>
           ` : ''}
           
-          <!-- IDE -->
+          <!-- IDE: Code + Terminal -->
           <div class="ex-ide">
             <div class="ex-ide-header">
               <div class="ex-ide-tabs">
                 <div class="ex-ide-tab active" data-ex-tab="code" data-ex-id="${ex.id}">${svgIc('pencil',12)} Code</div>
-                <div class="ex-ide-tab" data-ex-tab="input" data-ex-id="${ex.id}">${svgIc('keyboard',12)} Input</div>
-                <div class="ex-ide-tab" data-ex-tab="output" data-ex-id="${ex.id}">${svgIc('send',12)} Output</div>
+                <div class="ex-ide-tab" data-ex-tab="terminal" data-ex-id="${ex.id}">${svgIc('send',12)} Terminal</div>
+                <div class="ex-ide-tab" data-ex-tab="history" data-ex-id="${ex.id}">${svgIc('list',12)} Lịch sử</div>
               </div>
               <div class="flex gap-1">
                 <button class="btn btn-ghost text-xs py-1 px-2" onclick="downloadExerciseCode('${lessonKey}','${ex.id}')" title="Tải source">${svgIc('download',13)}</button>
@@ -346,12 +347,17 @@ function renderExercisesSection(lessonKey, exercises, currentScore, passed){
                   <textarea class="code" id="ex-code-${ex.id}" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Trình soạn thảo code">${escapeHtml(savedCode)}</textarea>
                 </div>`}
               </div>
-              <div id="ex-tab-input-${ex.id}" style="display:none">
-                <textarea class="code ex-ide-input" id="ex-input-${ex.id}" spellcheck="false" placeholder="Nhập input cho chương trình...">${ex.tests[0]?.input || ''}</textarea>
-              </div>
-              <div id="ex-tab-output-${ex.id}" style="display:none">
-                <div class="ex-ide-output" id="ex-output-${ex.id}">
+              <div id="ex-tab-terminal-${ex.id}" style="display:none">
+                <div class="text-xs text-[var(--muted)] mb-1">Input cho Run <span class="opacity-60">— không hard-code, bạn tự nhập</span></div>
+                <textarea class="code ex-ide-input" id="ex-input-${ex.id}" spellcheck="false" placeholder="Nhập input tuỳ ý...">${savedInput}</textarea>
+                <div class="ex-ide-output mt-2" id="ex-output-${ex.id}">
                   <span class="text-[var(--muted)]">Bấm Run hoặc Submit để xem kết quả.</span>
+                </div>
+              </div>
+              <div id="ex-tab-history-${ex.id}" style="display:none">
+                <div class="text-xs text-[var(--muted)] mb-2">Lịch sử nộp bài (tối đa 50 lần gần nhất)</div>
+                <div id="ex-history-${ex.id}" class="ex-history-list">
+                  <span class="text-[var(--muted)] text-xs">Chưa có lần nộp nào.</span>
                 </div>
               </div>
               <div class="ex-ide-actions">

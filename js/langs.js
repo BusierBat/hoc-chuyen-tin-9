@@ -10,11 +10,13 @@ Progress.update('default', u => {
 });
 
 // Migration: key code cũ (`bai_ex`) gán về `_cpp` để không mất code đã lưu
+// (key input mới có hậu tố `_input` — không migrate, tránh tạo key rác `..._input_cpp`)
 (function migrateLangKeys(){
   const p = Progress.get('default');
   if(!p.codeStorage) return;
   let changed = false;
   Object.keys(p.codeStorage).forEach(k => {
+    if(/_input$/.test(k)) return;
     if(!/_(cpp|python|java|scratch)$/.test(k) && p.codeStorage[k] && !p.codeStorage[k + '_cpp']){
       p.codeStorage[k + '_cpp'] = p.codeStorage[k];
       changed = true;

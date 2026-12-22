@@ -9,23 +9,34 @@ async function runExercise(lessonKey, exId){
   const ex = exercises.find(e => e.id === exId);
   if(!ex) return;
   if(getLang() === 'scratch') return;
-  
+
   const code = document.getElementById(`ex-code-${exId}`).value;
   const input = document.getElementById(`ex-input-${exId}`).value;
-  
+
   // Save code
   Progress.update('default', u => {
     u.codeStorage[`${lessonKey}_${exId}_${getLang()}`] = code;
   });
-  
-  // Switch to output tab
-  switchExTab(exId, 'output');
-  
+
+  // Switch to terminal tab
+  switchExTab(exId, 'terminal');
+
   const outputEl = document.getElementById(`ex-output-${exId}`);
   outputEl.innerHTML = '<span class="text-[var(--accent)]">Đang biên dịch và chạy...</span>';
-  
-  const data = await compileAndRun(code, input);
+
+  let data;
+  try {
+    data = await compileAndRun(code, input);
+  } catch (err) {
+    outputEl.innerHTML = '<div class="text-[var(--bad)]">Không chạy được: ' + escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
+    return;
+  }
   outputEl.innerHTML = formatOutput(data);
+  // Lưu output lần chạy cuối (dùng cho file .OUT / tải ZIP bài làm)
+  const lastOut = (data.stdout || []).map(s => s.text).join('');
+  Progress.update('default', u => {
+    u.codeStorage[`${lessonKey}_${exId}_${getLang()}_output`] = lastOut;
+  });
 }
 
 async function submitExercise(lessonKey, exId){
@@ -33,29 +44,29 @@ async function submitExercise(lessonKey, exId){
   const ex = exercises.find(e => e.id === exId);
   if(!ex) return;
   if(getLang() === 'scratch') return;
-  
+
   const code = document.getElementById(`ex-code-${exId}`).value;
-  
+
   // Save code
   Progress.update('default', u => {
     u.codeStorage[`${lessonKey}_${exId}_${getLang()}`] = code;
   });
-  
-  // Switch to output tab
-  switchExTab(exId, 'output');
-  
+
+  // Switch to terminal tab
+  switchExTab(exId, 'terminal');
+
   const outputEl = document.getElementById(`ex-output-${exId}`);
   outputEl.innerHTML = '<span class="text-[var(--accent)]">Đang chấm bài...</span>';
-  
+
   const testResults = [];
   let passedCount = 0;
   let compileError = null;
-  
+
   for(let i=0; i<ex.tests.length; i++){
     const test = ex.tests[i];
     try {
       const data = await compileAndRun(code, test.input);
-      
+
       if(data && data.code !== 0 && !data.executed){
         compileError = stripAnsi(((data.buildResult && data.buildResult.stderr) || data.stderr || []).map(s=>s.text).join('\n')).replace(/<source>/g,'main.cpp');
         testResults.push({
@@ -68,13 +79,13 @@ async function submitExercise(lessonKey, exId){
         });
         continue;
       }
-      
+
       const actual = data ? (data.stdout || []).map(s=>s.text).join('').replace(/\n+$/,'') : '';
       const expected = test.expected === '__ANY__' ? actual : test.expected;
       const passed = test.expected === '__ANY__' ? actual.trim().length > 0 : (actual.trim() === expected.trim());
-      
+
       if(passed) passedCount++;
-      
+
       testResults.push({
         testIdx: i,
         input: test.input,
@@ -94,11 +105,14 @@ async function submitExercise(lessonKey, exId){
       });
     }
   }
-  
+
   const score = (passedCount / ex.tests.length) * ex.points;
   const passedAll = passedCount === ex.tests.length;
-  
-  // Update result
+
+  // Kết quả trước (để xét XP lần đầu) — exerciseResults luôn là lần nộp MỚI NHẤT (dùng cho gate)
+  const prevResult = getProgress().exerciseResults[lessonKey] ? getProgress().exerciseResults[lessonKey][exId] : undefined;
+
+  // Update result + lịch sử (append, không ghi đè)
   Progress.update('default', u => {
     if(!u.exerciseResults[lessonKey]) u.exerciseResults[lessonKey] = {};
     u.exerciseResults[lessonKey][exId] = {
@@ -107,9 +121,10 @@ async function submitExercise(lessonKey, exId){
       totalTests: ex.tests.length,
       passedCount: passedCount,
       failedTests: testResults.filter(t => !t.passed),
-      compileError: compileError
+      compileError: compileError,
+      at: Date.now()
     };
-    
+
     // Recalculate total score for lesson
     const lessonResults = u.exerciseResults[lessonKey];
     let totalScore = 0;
@@ -119,18 +134,30 @@ async function submitExercise(lessonKey, exId){
       if(lessonResults[e.id]) totalScore += lessonResults[e.id].score;
     });
     u.exerciseScores[lessonKey] = (totalScore / maxScore) * 10;
-    
-    // Award XP if passed
-    if(passedAll){
+
+    // Cộng XP CHỈ LẦN ĐẦU đạt toàn test (nộp lại bài đúng không cộng lặp)
+    if(passedAll && !(prevResult && prevResult.passed)){
       u.xp += ex.points;
     }
+
+    // Lịch sử nộp: append, giữ tối đa 50 lần nộp gần nhất
+    if(!u.submissionHistory) u.submissionHistory = {};
+    if(!u.submissionHistory[lessonKey]) u.submissionHistory[lessonKey] = [];
+    u.submissionHistory[lessonKey].push({
+      at: Date.now(), exId: exId, lang: getLang(),
+      score: score, passed: passedAll,
+      passedCount: passedCount, totalTests: ex.tests.length
+    });
+    if(u.submissionHistory[lessonKey].length > 50){
+      u.submissionHistory[lessonKey].splice(0, u.submissionHistory[lessonKey].length - 50);
+    }
   });
-  
+
   // Display output
   let html = `<div class="mb-2 font-bold ${passedAll?'text-[var(--good)]':'text-[var(--bad)]'}">
     ${passedAll ? svgIc('check',14)+' TẤT CẢ TEST ĐỀU ĐÚNG!' : svgIc('warn',14)+` ${passedCount}/${ex.tests.length} test passed`}
   </div>`;
-  
+
   testResults.forEach(tr => {
     html += `<div class="test-row ${tr.passed?'pass':'fail'}">
       <div class="test-icon ${tr.passed?'pass':'fail'}">${tr.passed?svgIc('check',11):svgIc('cross',11)}</div>
@@ -143,25 +170,26 @@ async function submitExercise(lessonKey, exId){
       </div>
     </div>`;
   });
-  
+
   if(compileError){
     html += `<div class="mt-2 text-xs"><div class="font-bold text-[var(--bad)]" style="display:flex;align-items:center;gap:.4rem">${svgIc('warn',13)} Lỗi biên dịch (nguyên văn — g++ -O2 -std=c++17):</div><div class="test-detail mt-1" style="color:var(--bad);border:1px solid rgba(248,113,113,.3);background:rgba(248,113,113,.06);padding:.5rem;border-radius:.4rem">${escapeHtml(compileError.slice(0,1800))}</div></div>`;
   }
-  
+
   if(passedAll){
+    const firstTime = !(prevResult && prevResult.passed);
     html += `<div class="mt-3 p-2 rounded bg-[rgba(52,211,153,.1)] text-xs text-[var(--good)]">
-      +${ex.points} XP! Bạn đã hoàn thành bài tập này.
+      ${firstTime ? '+' + ex.points + ' XP! Bạn đã hoàn thành bài tập này.' : 'Tất cả test đúng! (Không cộng XP thêm — bạn đã nhận XP lần đầu của bài này)'}
     </div>`;
   }
-  
+
   outputEl.innerHTML = html;
-  
+
   // Re-render để cập nhật điểm/XP — giữ vị trí cuộn và giữ kết quả trong panel Output
   render();
   const __outEl = document.getElementById(`ex-output-${exId}`);
   if(__outEl){
     __outEl.innerHTML = html;
-    switchExTab(exId, 'output');
+    switchExTab(exId, 'terminal');
   }
 }
 
@@ -192,7 +220,7 @@ function formatOutput(data){
     return `<div class="text-[var(--bad)]"><b>Lỗi biên dịch:</b>\n${escapeHtml(stderr)}</div>`;
   }
   const stdout = (data.stdout || []).map(s=>s.text).join('');
-  const stderr = stripAnsi(((data.buildResult && data.buildResult.stderr) || data.stderr || []).map(s=>s.text).join('')).replace(/<source>/g,'main.cpp');
+  const stderr = stripAnsi(((data.buildResult && data.buildResult.stderr) || data.stderr || []).map(s=>s.text).join('\n')).replace(/<source>/g,'main.cpp');
   let html = '';
   if(stdout) html += `<div class="text-[var(--good)]"><b>Output:</b>\n${escapeHtml(stdout)}</div>`;
   if(stderr) html += `<div class="text-[var(--warn)] mt-2"><b>Stderr:</b>\n${escapeHtml(stderr)}</div>`;
@@ -207,25 +235,25 @@ function completeLesson(key){
   const progress = getProgress();
   const exercises = EXERCISES[key] || [];
   const score = progress.exerciseScores[key];
-  
+
   if(getLang() !== 'scratch' && exercises.length > 0 && (score === undefined || score < 6)){
     alert('Bạn cần hoàn thành bài tập tự luyện với điểm ≥ 6/10 để qua bài mới.\n\nHiện tại: ' + (score !== undefined ? score.toFixed(1) + '/10' : 'Chưa làm bài tập'));
     return;
   }
-  
+
   Progress.update('default', u => {
     if(!u.completedLessons.includes(key)){
       u.completedLessons.push(key);
       u.xp += 20;
     }
   });
-  
+
   const [chapId, lessId] = key.split('.').map(Number);
   const totalLessonsInChap = CHAPTERS.find(c=>c.id===chapId).lessons;
   let nextLesson = null;
   if(lessId < totalLessonsInChap) nextLesson = `${chapId}.${lessId+1}`;
   else if(chapId < 17) nextLesson = `${chapId+1}.1`;
-  
+
   if(nextLesson){
     navigate('lesson', {lesson: nextLesson});
   } else {

@@ -76,7 +76,7 @@ function ideKeydown(e, ta){
   const s = ta.selectionStart, en = ta.selectionEnd;
   const hasSel = en > s;
   const ls = ideLineStart(v, s);
-  const le = ideLineEnd(v, s);
+  const le = ideLineEnd(v, en);
   const indent = ideIndentOf(v.slice(ls, s));
 
   // ---- Tab / Shift+Tab ----
@@ -182,27 +182,224 @@ function ideKeydown(e, ta){
   }
 }
 
-// ---- tab Code / Input / Output trong IDE bài tập ----
+// ---- tab Code / Terminal / Lịch sử trong IDE bài tập ----
 function switchExTab(exId, tabName){
-  ['code','input','output'].forEach(t => {
+  ['code','terminal','history'].forEach(t => {
     const el = document.getElementById(`ex-tab-${t}-${exId}`);
     if(el) el.style.display = t === tabName ? 'block' : 'none';
   });
   document.querySelectorAll(`[data-ex-id="${exId}"]`).forEach(tab => {
     tab.classList.toggle('active', tab.dataset.exTab === tabName);
   });
+  // Nếu chuyển sang tab lịch sử, render lại
+  if(tabName === 'history'){
+    renderExerciseHistory(exId);
+  }
 }
 
+// ---- Render lịch sử nộp bài ----
+function renderExerciseHistory(exId){
+  const progress = getProgress();
+  // Lấy lessonKey từ context (đang render lesson nào)
+  const container = document.getElementById(`ex-history-${exId}`);
+  if(!container) return;
+  
+  // Tìm bài tập hiện tại
+  const lessonKey = STATE.currentLesson;
+  if(!lessonKey) {
+    container.innerHTML = '<span class="text-[var(--muted)] text-xs">Không tìm thấy lịch sử.</span>';
+    return;
+  }
+  
+  const history = progress.submissionHistory ? progress.submissionHistory[lessonKey] : [];
+  const filtered = history.filter(h => h.exId === exId);
+  
+  if(filtered.length === 0){
+    container.innerHTML = '<span class="text-[var(--muted)] text-xs">Chưa có lần nộp nào.</span>';
+    return;
+  }
+  
+  // Hiển thị (mới nhất ở trên)
+  let html = '<div class="space-y-2">';
+  filtered.slice().reverse().forEach((h, idx) => {
+    const time = new Date(h.at).toLocaleString('vi-VN');
+    const status = h.passed ? '<span class="text-[var(--good)]">✓ ĐẠT</span>' : '<span class="text-[var(--bad)]">✗ CHƯA ĐẠT</span>';
+    html += `
+      <div class="p-2 rounded bg-[rgba(0,0,0,.03)] border border-[var(--border)]">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[var(--muted)]">Lần ${filtered.length - idx} — ${time}</span>
+          ${status}
+        </div>
+        <div class="text-xs mt-1">
+          Điểm: <b>${h.score.toFixed(1)}/10</b> · Test: ${h.passedCount}/${h.totalTests}
+        </div>
+      </div>
+    `;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ---- Tải ZIP bài làm (code + input + output + kết quả) ----
 function downloadExerciseCode(lessonKey, exId){
   const progress = getProgress();
-  const code = progress.codeStorage[`${lessonKey}_${exId}_${getLang()}`] || '';
-  downloadText(code, `${lessonKey}_${exId}.${langInfo().ext}`);
+  const lang = getLang();
+  const code = progress.codeStorage[`${lessonKey}_${exId}_${lang}`] || '';
+  const input = progress.codeStorage[`${lessonKey}_${exId}_${lang}_input`] || '';
+  const output = progress.codeStorage[`${lessonKey}_${exId}_${lang}_output`] || '';
+  const result = progress.exerciseResults[lessonKey] ? progress.exerciseResults[lessonKey][exId] : null;
+  
+  // Tạo ZIP chứa: code, input, output, kết quả (nếu có)
+  const files = [
+    { name: `${lessonKey}_${exId}.${langInfo().ext}`, content: code },
+    { name: `${lessonKey}_${exId}.INP`, content: input },
+    { name: `${lessonKey}_${exId}.OUT`, content: output }
+  ];
+  if(result){
+    files.push({
+      name: 'ketqua.txt',
+      content: `Kết quả chấm: ${result.passed ? 'ĐẠT' : 'CHƯA ĐẠT'}\nĐiểm: ${(result.score||0).toFixed(1)}/10\nTest: ${result.passedCount||0}/${result.totalTests||0}\nThời gian: ${new Date(result.at).toLocaleString('vi-VN')}`
+    });
+  }
+  
+  // Tạo ZIP (store method, không compress)
+  const blob = createZipBlob(files);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${lessonKey}_${exId}_${lang}.zip`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
+// ---- Reset code + input + output ----
 function resetExerciseCode(lessonKey, exId){
-  if(!confirm('Reset code về mặc định?')) return;
+  if(!confirm('Reset code, input và output về mặc định?')) return;
   Progress.update('default', u => {
     delete u.codeStorage[`${lessonKey}_${exId}_${getLang()}`];
+    delete u.codeStorage[`${lessonKey}_${exId}_${getLang()}_input`];
+    delete u.codeStorage[`${lessonKey}_${exId}_${getLang()}_output`];
   });
   render();
+}
+
+// ---- ZIP creator (store method, CRC32) ----
+function createZipBlob(files){
+  // CRC32 table
+  const crcTable = new Uint32Array(256);
+  for(let i=0; i<256; i++){
+    let c = i;
+    for(let k=0; k<8; k++){
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    crcTable[i] = c;
+  }
+  function crc32(buf){
+    let c = 0xFFFFFFFF;
+    for(let i=0; i<buf.length; i++){
+      c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  
+  // Encode filename to UTF-8 bytes
+  function encodeUTF8(str){
+    const bytes = [];
+    for(let i=0; i<str.length; i++){
+      let code = str.codePointAt(i);
+      if(code > 0xFFFF) i++; // surrogate pair
+      if(code < 0x80) bytes.push(code);
+      else if(code < 0x800) bytes.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F));
+      else if(code < 0x10000) bytes.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+      else bytes.push(0xF0 | (code >> 18), 0x80 | (((code >> 12) & 0x3F)), 0x80 | (((code >> 6) & 0x3F)), 0x80 | (code & 0x3F));
+    }
+    return new Uint8Array(bytes);
+  }
+  
+  // Build local file headers + data
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  
+  files.forEach(f => {
+    const nameBytes = encodeUTF8(f.name);
+    const dataBytes = encodeUTF8(f.content);
+    const crc = crc32(dataBytes);
+    
+    // Local file header
+    const local = new ArrayBuffer(30 + nameBytes.length + dataBytes.length);
+    const lv = new DataView(local);
+    const lo = new Uint8Array(local);
+    
+    lv.setUint32(0, 0x04034b50, true);      // signature
+    lv.setUint16(4, 20, true);              // version needed
+    lv.setUint16(6, 0x0800, true);          // flags: UTF-8
+    lv.setUint16(8, 0, true);               // compression: store
+    lv.setUint16(10, 0, true);             // mod time
+    lv.setUint16(12, 0x21, true);          // mod date (1980-01-01)
+    lv.setUint32(14, crc, true);           // CRC-32
+    lv.setUint32(18, dataBytes.length, true); // compressed size
+    lv.setUint32(22, dataBytes.length, true); // uncompressed size
+    lv.setUint16(26, nameBytes.length, true); // filename length
+    lv.setUint16(28, 0, true);             // extra field length
+    
+    lo.set(nameBytes, 30);
+    lo.set(dataBytes, 30 + nameBytes.length);
+    
+    localParts.push(new Uint8Array(local));
+    
+    // Central directory header
+    const central = new ArrayBuffer(46 + nameBytes.length);
+    const cv = new DataView(central);
+    const co = new Uint8Array(central);
+    
+    cv.setUint32(0, 0x02014b50, true);      // signature
+    cv.setUint16(4, 20, true);              // version made by
+    cv.setUint16(6, 20, true);             // version needed
+    cv.setUint16(8, 0x0800, true);          // flags: UTF-8
+    cv.setUint16(10, 0, true);             // compression: store
+    cv.setUint16(12, 0, true);            // mod time
+    cv.setUint16(14, 0x21, true);         // mod date
+    cv.setUint32(16, crc, true);          // CRC-32
+    cv.setUint32(20, dataBytes.length, true); // compressed size
+    cv.setUint32(24, dataBytes.length, true); // uncompressed size
+    cv.setUint16(28, nameBytes.length, true); // filename length
+    cv.setUint16(30, 0, true);            // extra field length
+    cv.setUint16(32, 0, true);            // file comment length
+    cv.setUint16(34, 0, true);            // disk number start
+    cv.setUint16(36, 0, true);            // internal file attributes
+    cv.setUint32(38, 0, true);            // external file attributes
+    cv.setUint32(42, offset, true);        // relative offset of local header
+    
+    co.set(nameBytes, 46);
+    centralParts.push(new Uint8Array(central));
+    
+    offset += 30 + nameBytes.length + dataBytes.length;
+  });
+  
+  // End of central directory
+  const cdOffset = offset;
+  const cdSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true);      // signature
+  ev.setUint16(4, 0, true);                // disk number
+  ev.setUint16(6, 0, true);                // disk with central dir
+  ev.setUint16(8, files.length, true);     // entries on this disk
+  ev.setUint16(10, files.length, true);    // total entries
+  ev.setUint32(12, cdSize, true);         // central dir size
+  ev.setUint32(16, cdOffset, true);        // central dir offset
+  ev.setUint16(20, 0, true);              // comment length
+  
+  // Combine all parts
+  const totalSize = offset + cdSize + 22;
+  const zipBuffer = new ArrayBuffer(totalSize);
+  const zipView = new Uint8Array(zipBuffer);
+  
+  let pos = 0;
+  localParts.forEach(p => { zipView.set(p, pos); pos += p.length; });
+  centralParts.forEach(p => { zipView.set(p, pos); pos += p.length; });
+  zipView.set(new Uint8Array(eocd), pos);
+  
+  return new Blob([zipBuffer], {type: 'application/zip'});
 }

@@ -33,6 +33,17 @@ function attachEvents(){
     setupIDE(editor);
   });
 
+  // Auto-save exercise input (Terminal) — không hard-code, người học tự nhập
+  document.querySelectorAll('[id^="ex-input-"]').forEach(editor => {
+    editor.addEventListener('input', () => {
+      const exId = editor.id.replace('ex-input-','');
+      const lessonKey = STATE.currentLesson;
+      Progress.update('default', u => {
+        u.codeStorage[`${lessonKey}_${exId}_${getLang()}_input`] = editor.value;
+      });
+    });
+  });
+
   // Scratch .sb3 dropzone
   document.querySelectorAll('[id^="sb3-drop-"]').forEach(zone => {
     const exId = zone.id.replace('sb3-drop-','');
