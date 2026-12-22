@@ -90,6 +90,8 @@ window.retryExam = retryExam;
 window.downloadExamZip = downloadExamZip;
 window.getExamCode = getExamCode;
 window.saveExamCode = saveExamCode;
+window.createExamFiles = createExamFiles;
+window.createExamZipWithFiles = createExamZipWithFiles;
 
 // Initial render
 render();

@@ -6,11 +6,11 @@ const EXAMS = {
     name: "Đề 1: Cấu trúc dữ liệu cơ bản",
     timeLimit: 60, // phút
     exercises: [
-      { lessonKey: "2.3", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "2.3", exId: "ex2", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "3.1", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "3.2", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "3.3", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } }
+      { lessonKey: "2.3", exId: "ex1", fileConfig: { inp: "bai1.inp", out: "bai1.out" } },
+      { lessonKey: "2.3", exId: "ex2", fileConfig: { inp: "bai2.inp", out: "bai2.out" } },
+      { lessonKey: "3.1", exId: "ex1", fileConfig: { inp: "bai3.inp", out: "bai3.out" } },
+      { lessonKey: "3.2", exId: "ex1", fileConfig: { inp: "bai4.inp", out: "bai4.out" } },
+      { lessonKey: "3.3", exId: "ex1", fileConfig: { inp: "bai5.inp", out: "bai5.out" } }
     ],
     description: "Kiểm tra kiến thức về nhập xuất, biến, biểu thức điều kiện, vòng lặp"
   },
@@ -18,11 +18,11 @@ const EXAMS = {
     name: "Đề 2: Hàm và mảng 1 chiều",
     timeLimit: 90,
     exercises: [
-      { lessonKey: "4.1", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "4.2", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "4.3", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "4.4", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "4.5", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } }
+      { lessonKey: "4.1", exId: "ex1", fileConfig: { inp: "bai1.inp", out: "bai1.out" } },
+      { lessonKey: "4.2", exId: "ex1", fileConfig: { inp: "bai2.inp", out: "bai2.out" } },
+      { lessonKey: "4.3", exId: "ex1", fileConfig: { inp: "bai3.inp", out: "bai3.out" } },
+      { lessonKey: "4.4", exId: "ex1", fileConfig: { inp: "bai4.inp", out: "bai4.out" } },
+      { lessonKey: "4.5", exId: "ex1", fileConfig: { inp: "bai5.inp", out: "bai5.out" } }
     ],
     description: "Kiểm tra kiến thức về định nghĩa hàm, tham số, giá trị trả về, mảng 1 chiều"
   },
@@ -30,12 +30,12 @@ const EXAMS = {
     name: "Đề 3: Chuỗi và mảng 2 chiều",
     timeLimit: 75,
     exercises: [
-      { lessonKey: "5.1", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "5.2", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "5.3", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "5.4", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "6.1", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "6.2", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } }
+      { lessonKey: "5.1", exId: "ex1", fileConfig: { inp: "bai1.inp", out: "bai1.out" } },
+      { lessonKey: "5.2", exId: "ex1", fileConfig: { inp: "bai2.inp", out: "bai2.out" } },
+      { lessonKey: "5.3", exId: "ex1", fileConfig: { inp: "bai3.inp", out: "bai3.out" } },
+      { lessonKey: "5.4", exId: "ex1", fileConfig: { inp: "bai4.inp", out: "bai4.out" } },
+      { lessonKey: "6.1", exId: "ex1", fileConfig: { inp: "bai5.inp", out: "bai5.out" } },
+      { lessonKey: "6.2", exId: "ex1", fileConfig: { inp: "bai6.inp", out: "bai6.out" } }
     ],
     description: "Kiểm tra kiến thức về xử lý chuỗi, mảng 2 chiều, thuật toán cơ bản"
   },
@@ -43,11 +43,11 @@ const EXAMS = {
     name: "Đề 4: Hàm đệ quy và sắp xếp",
     timeLimit: 120,
     exercises: [
-      { lessonKey: "7.1", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "7.2", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "7.3", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "8.1", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } },
-      { lessonKey: "8.2", exId: "ex1", fileConfig: { input: "input.txt", output: "output.txt" } }
+      { lessonKey: "7.1", exId: "ex1", fileConfig: { inp: "bai1.inp", out: "bai1.out" } },
+      { lessonKey: "7.2", exId: "ex1", fileConfig: { inp: "bai2.inp", out: "bai2.out" } },
+      { lessonKey: "7.3", exId: "ex1", fileConfig: { inp: "bai3.inp", out: "bai3.out" } },
+      { lessonKey: "8.1", exId: "ex1", fileConfig: { inp: "bai4.inp", out: "bai4.out" } },
+      { lessonKey: "8.2", exId: "ex1", fileConfig: { inp: "bai5.inp", out: "bai5.out" } }
     ],
     description: "Kiểm tra kiến thức về đệ quy, sắp xếp, tìm kiếm"
   }
@@ -129,6 +129,77 @@ function createExamZip(examId) {
   };
 }
 
+// Phase 5: Create exam files (.INP/.OUT)
+function createExamFiles(examId) {
+  const exam = EXAMS[examId];
+  if (!exam) return [];
+  
+  const files = [];
+  exam.exercises.forEach((ex, idx) => {
+    const lessonEx = EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId);
+    if (!lessonEx) return;
+    
+    // Create .INP file
+    const inpContent = lessonEx.tests[0]?.input || '';
+    files.push({
+      name: ex.fileConfig.inp,
+      content: inpContent,
+      type: 'input'
+    });
+    
+    // Create .OUT file (placeholder - sẽ được fill sau khi chấm)
+    files.push({
+      name: ex.fileConfig.out,
+      content: '',
+      type: 'output'
+    });
+  });
+  
+  return files;
+}
+
+// Create ZIP with .INP/.OUT files
+function createExamZipWithFiles(examId) {
+  const exam = EXAMS[examId];
+  if (!exam) return null;
+  
+  const files = [];
+  const langExt = getLang().extension;
+  
+  exam.exercises.forEach((ex, idx) => {
+    // Code file
+    const code = getExamCode(examId, idx);
+    if (code) {
+      files.push({
+        name: ex.fileConfig.inp.replace('.inp', '') + '_code.' + langExt,
+        content: code
+      });
+    }
+    
+    // .INP file
+    const lessonEx = EXERCISES[ex.lessonKey]?.find(e => e.id === ex.exId);
+    if (lessonEx) {
+      const inpContent = lessonEx.tests[0]?.input || '';
+      files.push({
+        name: ex.fileConfig.inp,
+        content: inpContent
+      });
+    }
+    
+    // .OUT file (empty - user fill after running)
+    files.push({
+      name: ex.fileConfig.out,
+      content: ''
+    });
+  });
+  
+  return {
+    examId: examId,
+    examName: exam.name,
+    files: files
+  };
+}
+
 // Export to global scope
 window.EXAMS = EXAMS;
 window.examCodeStorage = examCodeStorage;
@@ -137,6 +208,8 @@ window.getExamCode = getExamCode;
 window.saveExamCode = saveExamCode;
 window.submitExamAnswer = submitExamAnswer;
 window.getExamResults = getExamResults;
+window.createExamFiles = createExamFiles;
+window.createExamZipWithFiles = createExamZipWithFiles;
 window.createExamZip = createExamZip;
 
-console.log('AlgoPath exams module loaded');
+console.log('AlgoPath exams module loaded (Phase 5: .INP/.OUT files)');

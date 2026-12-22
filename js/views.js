@@ -496,8 +496,8 @@ function renderExamQuestions(exam){
         <div class="glass rounded-lg p-3 mb-3">
           <div class="text-xs font-bold text-[var(--accent2)] mb-2">${svgIc('file',12)} Yêu cầu nhập xuất:</div>
           <ul class="text-xs text-[var(--muted)] space-y-1">
-            <li>• File input: <code>${ex.fileConfig.input}</code></li>
-            <li>• File output: <code>${ex.fileConfig.output}</code></li>
+            <li>• File .INP: <code>${ex.fileConfig.inp}</code></li>
+            <li>• File .OUT: <code>${ex.fileConfig.out}</code></li>
             <li>• Time limit: ${exam.timeLimit} phút (cho cả đề)</li>
           </ul>
         </div>
@@ -666,26 +666,14 @@ function retryExam(examId){
 }
 
 function downloadExamZip(examId){
-  const exam = EXAMS[examId];
-  const files = [];
-  
-  exam.exercises.forEach((ex, idx) => {
-    const code = getExamCode(examId, idx);
-    if(code) {
-      const langExt = getLang().extension;
-      files.push({
-        name: `${examId}_baitu_${idx + 1}.${langExt}`,
-        content: code
-      });
-    }
-  });
-  
-  if(files.length === 0) {
+  // Phase 5: Download ZIP with .INP/.OUT files
+  const zipData = createExamZipWithFiles(examId);
+  if(!zipData || zipData.files.length === 0) {
     alert('Chưa có code nào để tải');
     return;
   }
   
-  const zipBlob = createZipBlob(files);
+  const zipBlob = createZipBlob(zipData.files);
   const url = URL.createObjectURL(zipBlob);
   const a = document.createElement('a');
   a.href = url;
