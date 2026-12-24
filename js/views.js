@@ -158,7 +158,8 @@ function renderMain(){
 function renderHome(){
   const progress = getProgress();
   const done = progress.completedLessons.length;
-  const percent = (done/92*100).toFixed(1);
+  const totalLessons = CHAPTERS.reduce((s,c)=>s+c.lessons,0);
+  const percent = (done/totalLessons*100).toFixed(1);
   
   return `${!progress.onboarded ? renderLangModal() : ''}<div class="hero-gradient">
     <div class="max-w-6xl mx-auto px-6 py-10">
