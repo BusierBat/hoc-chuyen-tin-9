@@ -342,7 +342,6161 @@ int main(){
     return 0;
 }`
   }
+}
+// ============================================================
+// CHƯƠNG 2: Biến, kiểu dữ liệu & Toán tử (bài 2.3-2.6)
+// ============================================================
+
+// --- Bài 2.3: Ép kiểu và chuyển đổi ---
+LESSONS["2.3"] = {
+  title: "Bài 2.3 — Ép kiểu và chuyển đổi",
+  objectives: [
+    "Hiểu ép kiểu là gì và tại sao cần dùng",
+    "Biết ép kiểu ngầm định và tường minh",
+    "Ép kiểu số sang số, số sang chuỗi"
+  ],
+  content: `
+<h1>Ép kiểu và chuyển đổi</h1>
+
+<h2>1. Ép kiểu là gì?</h2>
+<p><strong>Ép kiểu</strong> (type casting) là chuyển đổi giá trị từ kiểu này sang kiểu khác. C++ có hai loại ép kiểu:</p>
+<ul>
+<li><strong>Ép kiểu ngầm định</strong>: tự động, an toàn (ví dụ: <code>int</code> → <code>double</code>)</li>
+<li><strong>Ép kiểu tường minh</strong>: phải viết rõ, có thể mất dữ liệu (ví dụ: <code>double</code> → <code>int</code>)</li>
+</ul>
+
+<h2>2. Ép kiểu tường minh</h2>
+${code('cpp', `<span class="kw">double</span> d = <span class="num">5.7</span>;
+<span class="kw">int</span> i = (<span class="kw">int</span>)d;      <span class="cmt">// ép kiểu tường minh → i = 5 (lập phần thập phân)</span>
+<span class="kw">int</span> j = <span class="kw">int</span>(d);        <span class="cmt">// C++11: cách viết tương đương</span>`)}
+
+<h2>3. Ép kiểu ngầm định</h2>
+<p>Không cần viết rõ, C++ tự động chuyển:</p>
+${code('cpp', `<span class="kw">int</span> a = <span class="num">5</span>;
+<span class="kw">double</span> b = a;          <span class="cmt">// a → double, b = 5.0</span>
+<span class="kw">int</span> c = b + <span class="num">0.5</span>;      <span class="cmt">// b → int, c = 5</span>`)}
+
+<h2>4. Ép kiểu số sang chuỗi</h2>
+${code('cpp', `<span class="kw">int</span> n = <span class="num">42</span>;
+<span class="kw">string</span> s = to_string(n);   <span class="cmt">// C++11: int → string</span>
+<span class="kw">double</span> d = <span class="num">3.14</span>;
+s = to_string(d);`)}
+
+<div class="callout bad">
+<b>Cảnh báo mất dữ liệu</b>
+Ép <code>double</code> → <code>int</code> sẽ mất phần thập phân: <code>5.9</code> → <code>5</code>.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Ép kiểu 5.7 thành int
+    
+    return 0;
+}`
 };
+
+// --- Bài 2.4: Hằng số và enum ---
+LESSONS["2.4"] = {
+  title: "Bài 2.4 — Hằng số và enum",
+  objectives: [
+    "Hiểu hằng số là gì và tại sao cần dùng",
+    "Biết dùng const và #define",
+    "Hiểu enum để định nghĩa hằng số có tên"
+  ],
+  content: `
+<h1>Hằng số và enum</h1>
+
+<h2>1. Hằng số với const</h2>
+<p><code>const</code> định nghĩa hằng số - giá trị không thể thay đổi:</p>
+${code('cpp', `<span class="kw">const</span> <span class="kw">int</span> MAX_N = <span class="num">1000000</span>;
+<span class="kw">const</span> <span class="kw">double</span> PI = <span class="num">3.141592653589793</span>;
+<span class="kw">const</span> <span class="kw">int</span> MOD = <span class="num">1000000007</span>;
+
+<span class="cmt">// Sai: MAX_N = 2000000;  // Lỗi biên dịch!</span>`)}
+
+<h2>2. Hằng số với #define</h2>
+<p><code>#define</code> là chỉ thị tiền xử lý, thay thế trực tiếp:</p>
+${code('cpp', `<span class="cmt">#define MAX_N 1000000</span>
+<span class="cmt">#define PI 3.141592653589793</span>
+<span class="cmt">#define MOD 1000000007</span>`)}
+
+<div class="callout">
+<b>const vs #define</b>
+<ul>
+<li><code>const</code>: kiểu dữ liệu rõ ràng, an toàn</li>
+<li><code>#define</code>: không kiểu, không an toàn nhưng nhanh hơn</li>
+</ul>
+</div>
+
+<h2>3. Enum - hằng số có tên</h2>
+<p><code>enum</code> định nghĩa nhóm hằng số có tên:</p>
+${code('cpp', `<span class="kw">enum</span> <span class="fn">MauSac</span> {
+    DO, XANH, VANG, TIM, NEN
+};
+
+<span class="kw">enum</span> <span class="fn">Huong</span> {
+    TAY = 1, DONG = 2, NAM = 3, BAC = 4
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> mau = DO;     <span class="cmt">// mau = 0</span>
+    <span class="kw">int</span> huong = DONG; <span class="cmt">// huong = 2</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}`)}
+
+<h2>4. Enum có giá trị chỉ định</h2>
+${code('cpp', `<span class="kw">enum</span> <span class="fn">UuTien</span> {
+    THAP = 1, TRUNG = 5, CAO = 10
+};`)}
+
+<div class="callout good">
+<b>Thói quen thi chuyên tin</b>
+Luôn đặt tên hằng số viết hoa: <code>MAX_N</code>, <code>MOD</code>, <code>INF</code>. Dùng <code>const</code> cho hằng số hiện đại, <code>#define</code> cho hằng số đơn giản.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Định nghĩa hằng số cho bài toán
+    
+    return 0;
+}`
+};
+
+// --- Bài 2.5: Toán tử bit ---
+LESSONS["2.5"] = {
+  title: "Bài 2.5 — Toán tử bit",
+  objectives: [
+    "Hiểu toán tử bit: &, |, ^, ~, <<, >>",
+    "Biết cách dùng bit để tối ưu tốc độ",
+    "Hiểu ứng dụng thực tế của toán tử bit"
+  ],
+  content: `
+<h1>Toán tử bit</h1>
+
+<h2>1. Các toán tử bit cơ bản</h2>
+<table>
+<tr><th>Toán tử</th><th>Tên</th><th>Ví dụ</th><th>Kết quả</th></tr>
+<tr><td><code>&amp;</code></td><td>AND</td><td><code>5 &amp; 3</code></td><td><code>1</code> (0101 &amp; 0011 = 0001)</td></tr>
+<tr><td><code>|</code></td><td>OR</td><td><code>5 | 3</code></td><td><code>7</code> (0101 | 0011 = 0111)</td></tr>
+<tr><td><code>^</code></td><td>XOR</td><td><code>5 ^ 3</code></td><td><code>6</code> (0101 ^ 0011 = 0110)</td></tr>
+<tr><td><code>~</code></td><td>NOT</td><td><code>~5</code></td><td><code>-6</code> (đảo bit)</td></tr>
+<tr><td><code>&lt;&lt;</code></td><td>Left shift</td><td><code>5 &lt;&lt; 1</code></td><td><code>10</code> (0101 → 1010)</td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>Right shift</td><td><code>5 &gt;&gt; 1</code></td><td><code>2</code> (0101 → 0010)</td></tr>
+</table>
+
+<h2>2. Ứng dụng thực tế</h2>
+<h3>Chia/ nhân với 2^n</h3>
+${code('cpp', `<span class="kw">int</span> x = <span class="num">42</span>;
+<span class="kw">int</span> y = x &lt;&lt; <span class="num">2</span>;    <span class="cmt">// x * 4 = 168</span>
+<span class="kw">int</span> z = x &gt;&gt; <span class="num">1</span>;    <span class="cmt">// x / 2 = 21</span>`)}
+
+<h3>Kiểm tra bit thứ i</h3>
+${code('cpp', `<span class="kw">bool</span> <span class="fn">getBit</span>(<span class="kw">int</span> x, <span class="kw">int</span> i) {
+    <span class="kw">return</span> (x &amp; (<span class="num">1</span> &lt;&lt; i)) != <span class="num">0</span>;
+}`)}
+
+<h3>Đặt bit thứ i thành 1</h3>
+${code('cpp', `<span class="kw">int</span> <span class="fn">setBit</span>(<span class="kw">int</span> x, <span class="kw">int</span> i) {
+    <span class="kw">return</span> x | (<span class="num">1</span> &lt;&lt; i);
+}`)}
+
+<h3>Đặt bit thứ i thành 0</h3>
+${code('cpp', `<span class="kw">int</span> <span class="fn">clearBit</span>(<span class="kw">int</span> x, <span class="kw">int</span> i) {
+    <span class="kw">return</span> x &amp; ~(<span class="num">1</span> &lt;&lt; i);
+}`)}
+
+<div class="callout good">
+<b>Tại sao dùng bit?</b>
+Toán tử bit <strong>siêu nhanh</strong> vì CPU xử lý bit trực tiếp. Trong các bài toán cần tối ưu tốc độ (thi HSG), thay vì dùng <code>if/else</code>, có thể dùng bit để tăng tốc.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Dùng toán tử bit để tính 5 * 8
+    
+    return 0;
+}`
+};
+
+// --- Bài 2.6: Tổng kết chương 2 ---
+LESSONS["2.6"] = {
+  title: "Bài 2.6 — Tổng kết chương 2",
+  objectives: [
+    "Ôn tập chương 2",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 2</h1>
+
+<h2>Bảng tóm tắt</h2>
+<table>
+<tr><th>Khái niệm</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>Biến</td><td><code>int x = 5;</code></td><td>Lưu giá trị</td></tr>
+<tr><td>Ép kiểu</td><td><code>(int)5.7</code></td><td>Chuyển kiểu dữ liệu</td></tr>
+<tr><td>Hằng số</td><td><code>const int MAX = 100;</code></td><td>Giá trị không đổi</td></tr>
+<tr><td>Enum</td><td><code>enum Color {RED, GREEN};</code></td><td>Hằng số có tên</td></tr>
+<tr><td>Toán tử bit</td><td><code>x << 1</code></td><td>Tối ưu tốc độ</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<p>Viết chương trình:</p>
+<ol>
+<li>Nhập 2 số nguyên a, b</li>
+<li>Tính tổng, hiệu, tích, thương</li>
+<li>Kiểm tra a có chia hết cho b không</li>
+<li>Ép a sang double và nhân với 2.5</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 2. Sang chương 3, chúng ta sẽ học về <strong>cấu trúc điều kiện (if/switch)</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Nhập 2 số và thực hiện các phép tính
+    
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 3: Cấu trúc điều kiện (if/switch) (6 bài)
+// ============================================================
+
+// --- Bài 3.1: if cơ bản ---
+LESSONS["3.1"] = {
+  title: "Bài 3.1 — if cơ bản",
+  objectives: [
+    "Hiểu cấu trúc if",
+    "Biết cách viết điều kiện",
+    "Ứng dụng if trong bài toán thực tế"
+  ],
+  content: `
+<h1>if cơ bản</h1>
+
+<h2>1. Cú pháp if</h2>
+${code('cpp', `<span class="kw">if</span> (điều_kiện) {
+    <span class="cmt">// Code chạy khi điều kiện đúng</span>
+}`)}
+
+<h2>2. Ví dụ cơ bản</h2>
+${code('cpp', `<span class="kw">int</span> n;
+cin &gt;&gt; n;
+<span class="kw">if</span> (n &gt; 0) {
+    cout &lt;&lt; <span class="str">"So duong"</span>;
+}`)}
+
+<h2>3. Điều kiện có thể dùng</h2>
+<ul>
+<li><code>&gt;</code>, <code>&lt;</code>, <code>==</code>, <code>!=</code>, <code>&gt;=</code>, <code>&lt;=</code> — so sánh</li>
+<li><code>&amp;&amp;</code> — VÀ (both true)</li>
+<li><code>||</code> — HOẶC (at least one true)</li>
+<li><code>!</code> — PHỦ ĐỊNH</li>
+</ul>
+
+<div class="callout bad">
+<b>Bẫy phổ biến</b>
+<ul>
+<li><code>=</code> là GÁN, <code>==</code> là SO SÁNH</li>
+<li>Không được viết <code>if (n = 5)</code> — sẽ luôn đúng</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết if để kiểm tra số dương/âm
+    
+    return 0;
+}`
+};
+
+// --- Bài 3.2: if-else ---
+LESSONS["3.2"] = {
+  title: "Bài 3.2 — if-else",
+  objectives: [
+    "Hiểu cấu trúc if-else",
+    "Biết khi nào dùng if-else",
+    "Ứng dụng if-else trong bài toán thực tế"
+  ],
+  content: `
+<h1>if-else</h1>
+
+<h2>1. Cú pháp if-else</h2>
+${code('cpp', `<span class="kw">if</span> (điều_kiện) {
+    <span class="cmt">// Code chạy khi điều kiện đúng</span>
+} <span class="kw">else</span> {
+    <span class="cmt">// Code chạy khi điều kiện sai</span>
+}`)}
+
+<h2>2. Ví dụ thực tế</h2>
+${code('cpp', `<span class="kw">int</span> n;
+cin &gt;&gt; n;
+<span class="kw">if</span> (n % <span class="num">2</span> == <span class="num">0</span>) {
+    cout &lt;&lt; <span class="str">"Chan"</span>;
+} <span class="kw">else</span> {
+    cout &lt;&lt; <span class="str">"Le"</span>;
+}`)}
+
+<h2>3. Nhúng if trong if</h2>
+${code('cpp', `<span class="kw">if</span> (n &gt; 0) {
+    <span class="kw">if</span> (n &lt; <span class="num">10</span>) {
+        cout &lt;&lt; <span class="str">"Trong doan [1, 9]"</span>;
+    }
+}`)}
+
+<div class="callout good">
+<b>Lưu ý</b>
+Luôn dùng ngoặc nhọn <code>{ }</code> cho thân if/else, kể cả khi chỉ có một dòng lệnh — tránh lỗi logic khi thêm code sau này.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết if-else để kiểm tra số chẵn/lẻ
+    
+    return 0;
+}`
+};
+
+// --- Bài 3.3: if-else-if (ladder) ---
+LESSONS["3.3"] = {
+  title: "Bài 3.3 — if-else-if (ladder)",
+  objectives: [
+    "Hiểu cấu trúc if-else-if",
+    "Biết khi nào dùng so với switch",
+    "Ứng dụng if-else-if trong bài toán thực tế"
+  ],
+  content: `
+<h1>if-else-if (ladder)</h1>
+
+<h2>1. Cú pháp if-else-if</h2>
+${code('cpp', `<span class="kw">if</span> (điều_kiện_1) {
+    <span class="cmt">// Code 1</span>
+} <span class="kw">else if</span> (điều_kiện_2) {
+    <span class="cmt">// Code 2</span>
+} <span class="kw">else if</span> (điều_kiện_3) {
+    <span class="cmt">// Code 3</span>
+} <span class="kw">else</span> {
+    <span class="cmt">// Code mặc định</span>
+}`)}
+
+<h2>2. Ví dụ thực tế: Điểm học tập</h2>
+${code('cpp', `<span class="kw">int</span> diem;
+cin &gt;&gt; diem;
+<span class="kw">if</span> (diem &gt;= <span class="num">90</span>) {
+    cout &lt;&lt; <span class="str">"Xuat sac"</span>;
+} <span class="kw">else if</span> (diem &gt;= <span class="num">80</span>) {
+    cout &lt;&lt; <span class="str">"Gioi"</span>;
+} <span class="kw">else if</span> (diem &gt;= <span class="num">70</span>) {
+    cout &lt;&lt; <span class="str">"Kha"</span>;
+} <span class="kw">else</span> {
+    cout &lt;&lt; <span class="str">"Trung binh"</span>;
+}`)}
+
+<h2>3. So sánh với switch</h2>
+<ul>
+<li><strong>if-else-if</strong>: dùng khi điều kiện phức tạp (phép toán, so sánh, logic)</li>
+<li><strong>switch</strong>: dùng khi so sánh giá trị cố định (int, char, enum)</li>
+</ul>
+
+<div class="callout good">
+<b>Khi nào dùng if-else-if?</b>
+Khi có nhiều điều kiện liên tiếp và cần kiểm tra tuần tự. Ví dụ: kiểm tra khoảng, phân loại, v.v.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết if-else-if để phân loại điểm
+    
+    return 0;
+}`
+};
+
+// --- Bài 3.4: switch-case ---
+LESSONS["3.4"] = {
+  title: "Bài 3.4 — switch-case",
+  objectives: [
+    "Hiểu cấu trúc switch-case",
+    "Biết khi nào dùng switch thay vì if-else-if",
+    "Ứng dụng switch trong bài toán thực tế"
+  ],
+  content: `
+<h1>switch-case</h1>
+
+<h2>1. Cú pháp switch-case</h2>
+${code('cpp', `<span class="kw">switch</span> (biến_số_nguyên) {
+    <span class="kw">case</span> giá_trị_1:
+        <span class="cmt">// Code 1</span>
+        <span class="kw">break</span>;
+    <span class="kw">case</span> giá_trị_2:
+        <span class="cmt">// Code 2</span>
+        <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        <span class="cmt">// Code mặc định</span>
+        <span class="kw">break</span>;
+}`)}
+
+<h2>2. Ví dụ thực tế: Menu</h2>
+${code('cpp', `<span class="kw">int</span> chon;
+cin &gt;&gt; chon;
+<span class="kw">switch</span> (chon) {
+    <span class="kw">case</span> <span class="num">1</span>:
+        cout &lt;&lt; <span class="str">"Them"</span>;
+        <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="num">2</span>:
+        cout &lt;&lt; <span class="str">"Sua"</span>;
+        <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="num">3</span>:
+        cout &lt;&lt; <span class="str">"Xoa"</span>;
+        <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        cout &lt;&lt; <span class="str">"Lanh"</span>;
+        <span class="kw">break</span>;
+}`)}
+
+<h2>3. fall-through (không dùng break)</h2>
+<p>Nếu không dùng <code>break</code>, code sẽ "trượt" sang case tiếp theo:</p>
+${code('cpp', `<span class="kw">switch</span> (n) {
+    <span class="kw">case</span> <span class="num">5</span>:
+        cout &lt;&lt; <span class="str">"A"</span>;
+    <span class="kw">case</span> <span class="num">6</span>:
+        cout &lt;&lt; <span class="str">"B"</span>;
+    <span class="kw">case</span> <span class="num">7</span>:
+        cout &lt;&lt; <span class="str">"C"</span>;
+        <span class="kw">break</span>;
+}`)}
+
+<div class="callout bad">
+<b>Lưu ý quan trọng</b>
+<ul>
+<li>Biến trong switch chỉ được là kiểu số nguyên (int, char, enum)</li>
+<li>Không dùng với float, double, string</li>
+<li>Luôn dùng <code>break</code> ở cuối mỗi case để tránh fall-through không mong muốn</li>
+</ul>
+</div>
+
+<div class="callout good">
+<b>Khi nào dùng switch?</b>
+Khi so sánh giá trị cố định và có nhiều case. Nếu chỉ có 2-3 case, if-else đơn giản hơn.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết switch để xử lý menu
+    
+    return 0;
+}`
+};
+
+// --- Bài 3.5: Toán tử 3 ngôi ---
+LESSONS["3.5"] = {
+  title: "Bài 3.5 — Toán tử 3 ngôi (ternary)",
+  objectives: [
+    "Hiểu toán tử 3 ngôi",
+    "Biết khi nào dùng so với if-else",
+    "Ứng dụng toán tử 3 ngôi trong bài toán thực tế"
+  ],
+  content: `
+<h1>Toán tử 3 ngôi (ternary)</h1>
+
+<h2>1. Cú pháp</h2>
+${code('cpp', `điều_kiện ? giá_trị_nếu_đúng : giá_trị_nếu_sai;`)}
+
+<h2>2. Ví dụ cơ bản</h2>
+${code('cpp', `<span class="kw">int</span> a = <span class="num">5</span>, b = <span class="num">10</span>;
+<span class="kw">int</span> max = (a &gt; b) ? a : b;   <span class="cmt">// max = 10</span>
+<span class="kw">int</span> min = (a &lt; b) ? a : b;   <span class="cmt">// min = 5</span>`)}
+
+<h2>3. Kết hợp với if-else</h2>
+${code('cpp', `<span class="kw">int</span> x = <span class="num">7</span>;
+<span class="kw">if</span> (x &gt; <span class="num">5</span>) {
+    cout &lt;&lt; (x % <span class="num">2</span> == <span class="num">0</span> ? <span class="str">"chan"</span> : <span class="str">"le"</span>);
+}`)}
+
+<h2>4. Ứng dụng thực tế</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">abs</span>(<span class="kw">int</span> x) {
+    <span class="kw">return</span> x &gt;= <span class="num">0</span> ? x : -x;
+}`)}
+
+<div class="callout good">
+<b>Khi nào dùng toán tử 3 ngôi?</b>
+Khi cần gán giá trị dựa trên điều kiện đơn giản. Nếu điều kiện phức tạp, nên dùng if-else cho dễ đọc hơn.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Dùng toán tử 3 ngôi để tìm số lớn nhất trong 3 số
+    
+    return 0;
+}`
+};
+
+// --- Bài 3.6: Tổng kết chương 3 ---
+LESSONS["3.6"] = {
+  title: "Bài 3.6 — Tổng kết chương 3",
+  objectives: [
+    "Ôn tập chương 3",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 3</h1>
+
+<h2>Bảng so sánh các cấu trúc điều kiện</h2>
+<table>
+<tr><th>Cấu trúc</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>if</td><td><code>if (đk) { ... }</code></td><td>1 điều kiện</td></tr>
+<tr><td>if-else</td><td><code>if (đk) { ... } else { ... }</code></td><td>2 nhánh</td></tr>
+<tr><td>if-else-if</td><td><code>if (đk1) { ... } else if (đk2) { ... }</code></td><td>Nhiều điều kiện phức tạp</td></tr>
+<tr><td>switch</td><td><code>switch (x) { case 1: ... case 2: ... }</code></td><td>Nhiều giá trị cố định</td></tr>
+<tr><td>Ternary</td><td><code>đk ? a : b</code></td><td>Gán giá trị đơn giản</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<p>Viết chương trình:</p>
+<ol>
+<li>Nhập số nguyên n</li>
+<li> Kiểm tra n có chia hết cho 3 không (if)</li>
+<li>Kiểm tra n có nằm trong khoảng [10, 20] không (if-else)</li>
+<li>Phân loại n: nhỏ hơn 0, bằng 0, lớn hơn 0 (if-else-if)</li>
+<li>Dùng switch để xử lý n = 1, 2, 3 (case 1: cộng, case 2: trừ, case 3: nhân)</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 3. Sang chương 4, chúng ta sẽ học về <strong>vòng lặp (for, while, do-while)</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết chương trình kiểm tra và xử lý số nguyên
+    
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 4: Vòng lặp (for, while, do-while) (6 bài)
+// ============================================================
+
+// --- Bài 4.1: for ---
+LESSONS["4.1"] = {
+  title: "Bài 4.1 — for",
+  objectives: [
+    "Hiểu cấu trúc for",
+    "Biết cách viết vòng lặp for",
+    "Ứng dụng for trong bài toán thực tế"
+  ],
+  content: `
+<h1>for</h1>
+
+<h2>1. Cú pháp for</h2>
+${code('cpp', `<span class="kw">for</span> (khởi_tạo; điều_kiện; bước_cập_nhật) {
+    <span class="cmt">// Code chạy mỗi vòng lặp</span>
+}`)}
+
+<h2>2. Ví dụ cơ bản</h2>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">10</span>; i++) {
+    cout &lt;&lt; i &lt;&lt; <span class="str">" "</span>;
+}
+<span class="cmt">// In ra: 1 2 3 4 5 6 7 8 9 10</span>`)}
+
+<h2>3. Duyệt mảng với for</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+    cout &lt;&lt; a[i] &lt;&lt; <span class="str">" "</span>;
+}`)}
+
+<h2>4. Bước nhảy tùy chỉnh</h2>
+${code('cpp', `<span class="cmt">// In các số chẵn từ 1 đến 10</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= <span class="num">10</span>; i += <span class="num">2</span>) {
+    cout &lt;&lt; i &lt;&lt; <span class="str">" "</span>;
+}
+<span class="cmt">// In ra: 2 4 6 8 10</span>`)}
+
+<div class="callout good">
+<b>Định dạng for chuẩn</b>
+<ul>
+<li>Khởi tạo: <code>int i = start;</code></li>
+<li>Điều kiện: <code>i &lt;= end</code> hoặc <code>i &lt; end</code></li>
+<li>Cập nhật: <code>i++</code> hoặc <code>i += step</code></li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết for để in số từ 1 đến 100
+    
+    return 0;
+}`
+};
+
+// --- Bài 4.2: while ---
+LESSONS["4.2"] = {
+  title: "Bài 4.2 — while",
+  objectives: [
+    "Hiểu cấu trúc while",
+    "Biết khi nào dùng while thay vì for",
+    "Ứng dụng while trong bài toán thực tế"
+  ],
+  content: `
+<h1>while</h1>
+
+<h2>1. Cú pháp while</h2>
+${code('cpp', `<span class="kw">while</span> (điều_kiện) {
+    <span class="cmt">// Code chạy khi điều kiện đúng</span>
+}`)}
+
+<h2>2. Ví dụ cơ bản</h2>
+${code('cpp', `<span class="kw">int</span> i = <span class="num">1</span>;
+<span class="kw">while</span> (i &lt;= <span class="num">10</span>) {
+    cout &lt;&lt; i &lt;&lt; <span class="str">" "</span>;
+    i++;
+}
+<span class="cmt">// In ra: 1 2 3 4 5 6 7 8 9 10</span>`)}
+
+<h2>3. So sánh for vs while</h2>
+<table>
+<tr><th>for</th><th>while</th></tr>
+<tr><td>Biết rõ số vòng lặp</td><td>Không biết trước số vòng lặp</td></tr>
+<tr><td>Khởi tạo, điều kiện, cập nhật trong 1 dòng</td><td>Phân tách rõ ràng</td></tr>
+<tr><td>Phù hợp với duyệt mảng, vòng lặp cố định</td><td>Phù hợp với xử lý đến khi thỏa mãn điều kiện</td></tr>
+</table>
+
+<h2>4. Ứng dụng thực tế</h2>
+${code('cpp', `<span class="kw">int</span> n;
+cin &gt;&gt; n;
+
+<span class="cmt">// Đếm số chữ số</span>
+<span class="kw">int</span> dem = <span class="num">0</span>;
+<span class="kw">while</span> (n &gt; <span class="num">0</span>) {
+    dem++;
+    n /= <span class="num">10</span>;
+}
+cout &lt;&lt; <span class="str">"So chu so: "</span> &lt;&lt; dem;`)}
+
+<div class="callout bad">
+<b>Vòng lặp vô hạn</b>
+Nếu điều kiện trong while không bao giờ sai, vòng lặp sẽ chạy mãi mãi. Luôn đảm bảo có cách thoát ra.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết while để đếm số chữ số của n
+    
+    return 0;
+}`
+};
+
+// --- Bài 4.3: do-while ---
+LESSONS["4.3"] = {
+  title: "Bài 4.3 — do-while",
+  objectives: [
+    "Hiểu cấu trúc do-while",
+    "Biết khác biệt giữa do-while và while",
+    "Ứng dụng do-while trong bài toán thực tế"
+  ],
+  content: `
+<h1>do-while</h1>
+
+<h2>1. Cú pháp do-while</h2>
+${code('cpp', `<span class="kw">do</span> {
+    <span class="cmt">// Code chạy ít nhất 1 lần</span>
+} <span class="kw">while</span> (điều_kiện);`)}
+
+<h2>2. Khác biệt với while</h2>
+<ul>
+<li><strong>while</strong>: kiểm tra điều kiện TRƯỚC, có thể không chạy lần nào</li>
+<li><strong>do-while</strong>: chạy TRƯỚC, sau đó kiểm tra điều kiện — đảm bảo chạy ít nhất 1 lần</li>
+</ul>
+
+<h2>3. Ví dụ thực tế</h2>
+${code('cpp', `<span class="kw">int</span> chon;
+<span class="kw">do</span> {
+    cin &gt;&gt; chon;
+    <span class="kw">if</span> (chon &lt; <span class="num">1</span> || chon &gt; <span class="num">10</span>) {
+        cout &lt;&lt; <span class="str">"Nhap lai"</span>;
+    }
+} <span class="kw">while</span> (chon &lt; <span class="num">1</span> || chon &gt; <span class="num">10</span>);
+
+<span class="cmt">// Sau khi thoát, chon nằm trong [1, 10]</span>`)}
+
+<h2>4. Ứng dụng trong menu</h2>
+${code('cpp', `<span class="kw">int</span> chon;
+<span class="kw">do</span> {
+    cout &lt;&lt; <span class="str">"Menu:\n1. Them\n2. Xoa\n3. Thoat\n">;
+    cin &gt;&gt; chon;
+    <span class="kw">switch</span> (chon) {
+        <span class="kw">case</span> <span class="num">1</span>: cout &lt;&lt; <span class="str">"Them"</span>; <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="num">2</span>: cout &lt;&lt; <span class="str">"Xoa"</span>; <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="num">3</span>: <span class="cmt">// thoát</span> <span class="kw">break</span>;
+    }
+} <span class="kw">while</span> (chon != <span class="num">3</span>);`)}
+
+<div class="callout good">
+<b>Khi nào dùng do-while?</b>
+Khi bạn muốn code chạy ít nhất 1 lần rồi mới kiểm tra điều kiện. Phổ biến trong menu, nhập dữ liệu.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết do-while để nhập cho đến khi thỏa điều kiện
+    
+    return 0;
+}`
+};
+
+// --- Bài 4.4: Vòng lặp lồng nhau ---
+LESSONS["4.4"] = {
+  title: "Bài 4.4 — Vòng lặp lồng nhau",
+  objectives: [
+    "Hiểu vòng lặp lồng nhau",
+    "Biết cách đếm số vòng lặp",
+    "Ứng dụng vòng lặp lồng trong bài toán thực tế"
+  ],
+  content: `
+<h1>Vòng lặp lồng nhau</h1>
+
+<h2>1. Cú pháp</h2>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= m; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= n; j++) {
+        cout &lt;&lt; i &lt;&lt; <span class="str">" "</span> &lt;&lt; j &lt;&lt; <span class="str">"\n"</span>;
+    }
+}`)}
+
+<h2>2. Số vòng lặp</h2>
+<p>Vòng lặp lồng nhau m × n sẽ chạy tổng cộng <code>m × n</code> lần.</p>
+
+<h2>3. Ví dụ thực tế: Bảng cửu chương</h2>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">9</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= <span class="num">9</span>; j++) {
+        cout &lt;&lt; i &lt;&lt; <span class="str">"x"</span> &lt;&lt; j &lt;&lt; <span class="str">" = "</span> &lt;&lt; i * j &lt;&lt; <span class="str">"\n"</span>;
+    }
+    cout &lt;&lt; <span class="str">"----</span>" &lt;&lt; endl;
+}`)}
+
+<h2>4. Duyệt ma trận</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">3</span>][<span class="num">4</span>];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; <span class="num">4</span>; j++) {
+        cin &gt;&gt; a[i][j];
+    }
+}`)}
+
+<div class="callout bad">
+<b>Phân tích độ phức tạp</b>
+Vòng lặp lồng nhau O(m × n). Nếu m = n = N, độ phức tạp O(N²) — rất quan trọng trong thi.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết vòng lặp lồng nhau in bảng cửu chương
+    
+    return 0;
+}`
+};
+
+// --- Bài 4.5: break & continue ---
+LESSONS["4.5"] = {
+  title: "Bài 4.5 — break & continue",
+  objectives: [
+    "Hiểu break và continue",
+    "Biết khi nào dùng mỗi lệnh",
+    "Ứng dụng break & continue trong bài toán thực tế"
+  ],
+  content: `
+<h1>break &amp; continue</h1>
+
+<h2>1. break</h2>
+<p>Thoát khỏi vòng lặp ngay lập tức:</p>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">100</span>; i++) {
+    <span class="kw">if</span> (i == <span class="num">50</span>) {
+        <span class="kw">break</span>;  <span class="cmt">// Thoát vòng lặp khi i = 50</span>
+    }
+    cout &lt;&lt; i &lt;&lt; <span class="str">" "</span>;
+}
+<span class="cmt">// In ra: 1 2 3 ... 49</span>`)}
+
+<h2>2. continue</h2>
+<p>Nhảy sang vòng lặp tiếp theo, bỏ qua phần còn lại:</p>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">10</span>; i++) {
+    <span class="kw">if</span> (i % <span class="num">2</span> == <span class="num">0</span>) {
+        <span class="kw">continue</span>;  <span class="cmt">// Bỏ qua số chẵn</span>
+    }
+    cout &lt;&lt; i &lt;&lt; <span class="str">" "</span>;
+}
+<span class="cmt">// In ra: 1 3 5 7 9</span>`)}
+
+<h2>3. So sánh break vs continue</h2>
+<table>
+<tr><th>break</th><th>continue</th></tr>
+<tr><td>Thoát hoàn toàn khỏi vòng lặp</td><td>Nhảy sang vòng lặp tiếp theo</td></tr>
+<tr><td>Dùng khi tìm thấy kết quả</td><td>Dùng khi muốn bỏ qua 1 trường hợp</td></tr>
+</table>
+
+<h2>4. Ứng dụng thực tế: Tìm số nguyên tố</h2>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">1</span>; n &lt;= <span class="num">20</span>; n++) {
+    <span class="kw">bool</span> nguyen_to = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i * i &lt;= n; i++) {
+        <span class="kw">if</span> (n % i == <span class="num">0</span>) {
+            nguyen_to = <span class="kw">false</span>;
+            <span class="kw">break</span>;
+        }
+    }
+    <span class="kw">if</span> (nguyen_to &amp;&amp; n &gt;= <span class="num">2</span>) {
+        cout &lt;&lt; n &lt;&lt; <span class="str">" "</span>;
+    }
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+Dùng <code>break</code> khi đã tìm thấy kết quả, dùng <code>continue</code> để bỏ qua các trường hợp không quan tâm.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Dùng break để tìm số nguyên tố đầu tiên
+    
+    return 0;
+}`
+};
+
+// --- Bài 4.6: Tổng kết chương 4 ---
+LESSONS["4.6"] = {
+  title: "Bài 4.6 — Tổng kết chương 4",
+  objectives: [
+    "Ôn tập chương 4",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 4</h1>
+
+<h2>Bảng so sánh các loại vòng lặp</h2>
+<table>
+<tr><th>Vòng lặp</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>for</td><td><code>for (i = start; i &lt; end; i++)</code></td><td>Biết rõ số lần lặp</td></tr>
+<tr><td>while</td><td><code>while (đk)</code></td><td>Không biết trước số lần lặp</td></tr>
+<tr><td>do-while</td><td><code>do { ... } while (đk)</code></td><td>Chạy ít nhất 1 lần</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Vết vòng lặp for để tính tổng từ 1 đến n</li>
+<li>Dùng while để đếm số chữ số của n</li>
+<li>Dùng do-while cho menu 3 lựa chọn</li>
+<li>Dùng vòng lặp lồng nhau in hình tam giác sao</li>
+<li>Dùng break để tìm ước số nhỏ nhất của n</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 4. Sang chương 5, chúng ta sẽ học về <strong>mảng (1 chiều & 2 chiều)</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết chương trình sử dụng vòng lặp
+    
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 5: Mảng 1 chiều & 2 chiều (6 bài)
+// ============================================================
+
+// --- Bài 5.1: Mảng 1 chiều ---
+LESSONS["5.1"] = {
+  title: "Bài 5.1 — Mảng 1 chiều",
+  objectives: [
+    "Hiểu mảng 1 chiều là gì",
+    "Biết cách khai báo, khởi tạo mảng",
+    "Ứng dụng mảng 1 chiều trong bài toán thực tế"
+  ],
+  content: `
+<h1>Mảng 1 chiều</h1>
+
+<h2>1. Mảng 1 chiều là gì?</h2>
+<p><strong>Mảng 1 chiều</strong> là tập hợp các phần tử cùng kiểu, lưu liên tiếp trong bộ nhớ. Truy cập bằng chỉ số (index).</p>
+
+<h2>2. Khai báo & khởi tạo mảng</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>];                    <span class="cmt">// Mảng 5 phần tử int</span>
+<span class="kw">int</span> b[<span class="num">5</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>};  <span class="cmt">// Khởi tạo</span>
+<span class="kw">int</span> c[<span class="num">5</span>] = {<span class="num">0</span>};                  <span class="cmt">// Chỉ phần tử đầu, phần còn lại = 0</span>
+<span class="kw">int</span> d[<span class="num">5</span>];                          <span class="cmt">// Không khởi tạo, giá trị rác</span>
+<span class="kw">int</span> e[<span class="num">5</span>] = {};                       <span class="cmt">// C++: khởi tạo tất cả bằng 0</span>`)}
+
+<h2>3. Truy cập phần tử mảng</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>};
+cout &lt;&lt; a[<span class="num">0</span>];  <span class="cmt">// 10 (chỉ số bắt đầu từ 0)</span>
+cout &lt;&lt; a[<span class="num">4</span>];  <span class="cmt">// 50 (phần tử cuối)</span>
+a[<span class="num">2</span>] = <span class="num">99</span>;     <span class="cmt">// Thay đổi phần tử</span>`)}
+
+<h2>4. Nhập/xuất mảng</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+    cin &gt;&gt; a[i];  <span class="cmt">// Nhập</span>
+}
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+    cout &lt;&lt; a[i] &lt;&lt; <span class="str">" "</span>;  <span class="cmt">// Xuất</span>
+}`)}
+
+<div class="callout bad">
+<b>Vượt ngoài phạm vi mảng</b>
+Mảng 5 phần tử chỉ có chỉ số từ 0 đến 4. Truy cập a[5] hoặc a[-1] là lỗi runtime (segmentation fault).
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Khai báo mảng 5 phần tử, nhập và xuất
+    
+    return 0;
+}`
+};
+
+// --- Bài 5.2: Duyệt mảng & tìm kiếm ---
+LESSONS["5.2"] = {
+  title: "Bài 5.2 — Duyệt mảng &amp; tìm kiếm",
+  objectives: [
+    "Hiểu cách duyệt mảng",
+    "Biết cách tìm kiếm phần tử trong mảng",
+    "Ứng dụng trong bài toán thực tế"
+  ],
+  content: `
+<h1>Duyệt mảng &amp; tìm kiếm</h1>
+
+<h2>1. Duyệt mảng (truy cập từng phần tử)</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+    cout &lt;&lt; a[i] &lt;&lt; <span class="str">" "</span>;
+}
+<span class="cmt">// In ra: 10 20 30 40 50</span>`)}
+
+<h2>2. Tìm kiếm tuyến tính (linear search)</h2>
+<p>Tìm giá trị x trong mảng a (n phần tử), trả về chỉ số hoặc -1:</p>
+${code('cpp', `<span class="kw">int</span> <span class="fn">search</span>(<span class="kw">int</span> a[], <span class="kw">int</span> n, <span class="kw">int</span> x) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+        <span class="kw">if</span> (a[i] == x) {
+            <span class="kw">return</span> i;  <span class="cmt">// Tìm thấy, trả về chỉ số</span>
+        }
+    }
+    <span class="kw">return</span> -<span class="num">1</span>;  <span class="cmt">// Không tìm thấy</span>
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>};
+    <span class="kw">int</span> pos = search(a, <span class="num">5</span>, <span class="num">30</span>);
+    <span class="kw">if</span> (pos != -<span class="num">1</span>) {
+        cout &lt;&lt; <span class="str">"Tim thay o vi tri: "</span> &lt;&lt; pos;
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}`)}
+
+<h2>3. Tìm kiếm trên mảng đã sắp xếp (binary search)</h2>
+<p>Sẽ học chi tiết ở chương 12. Độ phức tạp O(log n) thay vì O(n).</p>
+
+<div class="callout good">
+<b>Độ phức tạp</b>
+<ul>
+<li>Linear search: O(n) — duyệt từng phần tử</li>
+<li>Binary search: O(log n) — chia đôi không gian tìm kiếm</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Tìm kiếm tuyến tính trong mảng
+    
+    return 0;
+}`
+};
+
+// --- Bài 5.3: Min/Max &amp; đếm ---
+LESSONS["5.3"] = {
+  title: "Bài 5.3 — Min/Max &amp; đếm",
+  objectives: [
+    "Hiểu cách tìm giá trị lớn nhất, nhỏ nhất",
+    "Biết cách đếm số lượng phần tử thỏa điều kiện",
+    "Ứng dụng trong bài toán thực tế"
+  ],
+  content: `
+<h1>Min/Max &amp; đếm</h1>
+
+<h2>1. Tìm Min/Max trong mảng</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">5</span>, <span class="num">40</span>, <span class="num">30</span>};
+<span class="kw">int</span> min = a[<span class="num">0</span>];
+<span class="kw">int</span> max = a[<span class="num">0</span>];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; <span class="num">5</span>; i++) {
+    <span class="kw">if</span> (a[i] &lt; min) min = a[i];
+    <span class="kw">if</span> (a[i] &gt; max) max = a[i];
+}
+cout &lt;&lt; <span class="str">"Min: "</span> &lt;&lt; min &lt;&lt; <span class="str">" Max: "</span> &lt;&lt; max;
+<span class="cmt">// Min: 5, Max: 40</span>`)}
+
+<h2>2. Dùng min/max của std (C++17)</h2>
+${code('cpp', `#include &lt;algorithm&gt;
+<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">5</span>, <span class="num">40</span>, <span class="num">30</span>};
+<span class="kw">int</span> minVal = *<span class="kw">std</span>::min_element(a, a + <span class="num">5</span>);
+<span class="kw">int</span> maxVal = *<span class="kw">std</span>::max_element(a, a + <span class="num">5</span>);`)}
+
+<h2>3. Đếm số lượng phần tử</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">10</span>] = {<span class="num">1</span>, <span class="num">3</span>, <span class="num">5</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">3</span>, <span class="num">5</span>, <span class="num">2</span>, <span class="num">4</span>};
+<span class="kw">int</span> dem = <span class="num">0</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">10</span>; i++) {
+    <span class="kw">if</span> (a[i] &gt; <span class="num">3</span>) dem++;
+}
+cout &lt;&lt; <span class="str">"So phan tu &gt; 3: "</span> &lt;&lt; dem;  <span class="cmt">// 4</span>`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Khai báo min = INT_MAX, max = INT_MIN để tránh lỗi khi mảng rỗng</li>
+<li>Dùng std::min_element, std::max_element cho code gọn hơn</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Tìm min/max và đếm phần tử
+    
+    return 0;
+}`
+};
+
+// --- Bài 5.4: Mảng 2 chiều ---
+LESSONS["5.4"] = {
+  title: "Bài 5.4 — Mảng 2 chiều",
+  objectives: [
+    "Hiểu mảng 2 chiều là gì",
+    "Biết cách khai báo, truy cập mảng 2 chiều",
+    "Ứng dụng mảng 2 chiều trong bài toán thực tế"
+  ],
+  content: `
+<h1>Mảng 2 chiều</h1>
+
+<h2>1. Mảng 2 chiều là gì?</h2>
+<p><strong>Mảng 2 chiều</strong> (ma trận) là mảng của các mảng. Có <code>m</code> hàng × <code>n</code> cột.</p>
+
+<h2>2. Khai báo & truy cập</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">3</span>][<span class="num">4</span>];  <span class="cmt">// 3 hàng, 4 cột</span>
+
+a[<span class="num">0</span>][<span class="num">0</span>] = <span class="num">1</span>;  <span class="cmt">// Hàng 0, cột 0</span>
+a[<span class="num">1</span>][<span class="num">2</span>] = <span class="num">2</span>;  <span class="cmt">// Hàng 1, cột 2</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; <span class="num">4</span>; j++) {
+        cout &lt;&lt; a[i][j] &lt;&lt; <span class="str">" "</span>;
+    }
+    cout &lt;&lt; endl;
+}`)}
+
+<h2>3. Nhập/xuất ma trận</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">3</span>][<span class="num">4</span>];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; <span class="num">4</span>; j++) {
+        cin &gt;&gt; a[i][j];
+    }
+}`)}
+
+<h2>4. Ứng dụng thực tế</h2>
+<ul>
+<li>Cờ vua, cờ caro (ma trận 8×8)</li>
+<li>Đồ thị (ma trận kề)</li>
+<li>Ảnh (mỗi pixel là 1 phần tử)</li>
+</ul>
+
+<div class="callout bad">
+<b>Vượt ngoài phạm vi ma trận</b>
+Ma trận 3×4: hàng 0-2, cột 0-3. Truy cập a[3][0] hoặc a[0][4] là lỗi.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Khai báo ma trận 3x4, nhập và xuất
+    
+    return 0;
+}`
+};
+
+// --- Bài 5.5: Sắp xếp mảng ---
+LESSONS["5.5"] = {
+  title: "Bài 5.5 — Sắp xếp mảng",
+  objectives: [
+    "Hiểu các thuật toán sắp xếp",
+    "Biết cách dùng std::sort",
+    "Ứng dụng sắp xếp trong bài toán thực tế"
+  ],
+  content: `
+<h1>Sắp xếp mảng</h1>
+
+<h2>1. Sắp xếp tay (bubble sort)</h2>
+<p>Đổi chỗ các phần tử liền kề cho đến khi đúng thứ tự:</p>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; <span class="num">4</span> - i; j++) {
+        <span class="kw">if</span> (a[j] &gt; a[j + <span class="num">1</span>]) {
+            <span class="kw">int</span> temp = a[j];
+            a[j] = a[j + <span class="num">1</span>];
+            a[j + <span class="num">1</span>] = temp;
+        }
+    }
+}
+<span class="cmt">// Mảng: 1 1 3 4 5</span>`)}
+
+<h2>2. Dùng std::sort (khuyến dùng)</h2>
+<p>Sắp xếp nhanh, hiệu quả (O(n log n)):</p>
+${code('cpp', `#include &lt;algorithm&gt;
+<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>};
+<span class="kw">std</span>::sort(a, a + <span class="num">5</span>);  <span class="cmt">// Tăng dần</span>
+<span class="kw">std</span>::sort(a, a + <span class="num">5</span>, <span class="kw">greater</span>&lt;<span class="kw">int</span>&gt;());  <span class="cmt">// Giảm dần</span>
+<span class="cmt">// Mảng: 5 4 3 1 1</span>`)}
+
+<h2>3. So sánh độ phức tạp</h2>
+<table>
+<tr><th>Thuật toán</th><th>Độ phức tạp</th><th>Hình ảnh</th></tr>
+<tr><td>Bubble sort</td><td>O(n²)</td><td>Đổi chỗ liên tiếp</td></tr>
+<tr><td>Insertion sort</td><td>O(n²)</td><td>Chèn vào đúng vị trí</td></tr>
+<tr><td>Selection sort</td><td>O(n²)</td><td>Chọn nhỏ nhất, đặt đầu</td></tr>
+<tr><td>std::sort</td><td>O(n log n)</td><td>Quick sort (nhanh)</td></tr>
+</table>
+
+<div class="callout good">
+<b>Quy tắc vàng</b>
+<ul>
+<li><strong>Luôn dùng std::sort</strong> — không tự viết bubble sort trong thi</li>
+<li>Khi cần sắp xếp theo tiêu chí riêng, dùng comparator (sẽ học ở chương Sắp xếp)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Sắp xếp mảng tăng dần
+    
+    return 0;
+}`
+};
+
+// --- Bài 5.6: Tổng kết chương 5 ---
+LESSONS["5.6"] = {
+  title: "Bài 5.6 — Tổng kết chương 5",
+  objectives: [
+    "Ôn tập chương 5",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 5</h1>
+
+<h2>Bảng tóm tắt</h2>
+<table>
+<tr><th>Khái niệm</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>Mảng 1D</td><td><code>int a[5];</code></td><td>Danh sách phần tử</td></tr>
+<tr><td>Mảng 2D</td><td><code>int a[3][4];</code></td><td>Ma trận</td></tr>
+<tr><td>Duyệt mảng</td><td><code>for (i = 0; i &lt; n; i++)</code></td><td>Xử lý từng phần tử</td></tr>
+<tr><td>Min/Max</td><td><code>std::min_element</code></td><td>Tìm giá trị cực trị</td></tr>
+<tr><td>Sắp xếp</td><td><code>std::sort</code></td><td>Đưa về thứ tự</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Nhập mảng n phần tử, tìm min, max, tính trung bình</li>
+<li>Đếm số phần tử lẻ trong mảng</li>
+<li>Nhập ma trận m×n, tính tổng mỗi hàng</li>
+<li>Sắp xếp mảng tăng dần, in ra mảng</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 5. Sang chương 6, chúng ta sẽ học về <strong>xâu ký tự (string)</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    // Viết chương trình xử lý mảng
+    
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 6: Xâu ký tự (string) (6 bài)
+// ============================================================
+
+// --- Bài 6.1: string cơ bản ---
+LESSONS["6.1"] = {
+  title: "Bài 6.1 — string cơ bản",
+  objectives: [
+    "Hiểu string là gì và cách khai báo",
+    "Biết cách truy cập ký tự trong string",
+    "Ứng dụng string trong bài toán thực tế"
+  ],
+  content: `
+<h1>string cơ bản</h1>
+
+<h2>1. string là gì?</h2>
+<p><strong>string</strong> (chuỗi ký tự) là dãy các ký tự, dùng để lưu tên, từ, câu. C++ có 2 cách lưu chuỗi:</p>
+<ul>
+<li><code>char[]</code> (C-style): <code>char s[] = "Hello"</code> — cần quản lý ký tự null</li>
+<li><code>string</code> (C++11+): <code>string s = "Hello"</code> — <strong>khuyến dùng</strong></li>
+</ul>
+
+<h2>2. Khai báo &amp; gán string</h2>
+${code('cpp', `<span class="kw">string</span> s;              <span class="cmt">// Chuỗi rỗng</span>
+s = <span class="str">"Xin chao"</span>;     <span class="cmt">// Gán giá trị</span>
+<span class="kw">string</span> t = s;        <span class="cmt">// Copy chuỗi</span>
+<span class="kw">string</span> u = <span class="str">"Hello"</span>;  <span class="cmt">// Khai báo kèm giá trị</span>`)}
+
+<h2>3. Truy cập ký tự</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"ABC"</span>;
+cout &lt;&lt; s[<span class="num">0</span>];  <span class="cmt">// A</span>
+cout &lt;&lt; s[<span class="num">1</span>];  <span class="cmt">// B</span>
+cout &lt;&lt; s[<span class="num">2</span>];  <span class="cmt">// C</span>`)}
+
+<h2>4. Độ dài &amp; nối chuỗi</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Hello"</span>;
+<span class="kw">int</span> len = s.length();  <span class="cmt">// 5</span>
+
+<span class="kw">string</span> t = s + <span class="str">" World"</span>;  <span class="cmt">// "Hello World"</span>
+s += <span class="str">"!"</span>;                  <span class="cmt">// s = "Hello World!"</span>`)}
+
+<h2>5. So sánh chuỗi</h2>
+${code('cpp', `<span class="kw">string</span> a = <span class="str">"ABC"</span>;
+<span class="kw">string</span> b = <span class="str">"ABD"</span>;
+
+<span class="kw">if</span> (a == b) <span class="cmt">// false</span>
+<span class="kw">if</span> (a &lt; b)  <span class="cmt">// true (lexicographic order)</span>`)}
+
+<div class="callout bad">
+<b>Bẫy khi dùng char[]</b>
+<ul>
+<li><code>char s[10]</code> chỉ chứa được 9 ký tự + null <code>\0</code></li>
+<li>Vượt giới hạn → segmentation fault (không có kiểm tra)</li>
+<li><code>string</code> tự động quản lý bộ nhớ, an toàn hơn nhiều</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Tạo string, in ra, đo độ dài
+
+    return 0;
+}`
+};
+
+// --- Bài 6.2: Hàm string thường dùng ---
+LESSONS["6.2"] = {
+  title: "Bài 6.2 — Hàm string thường dùng",
+  objectives: [
+    "Biết các hàm string quan trọng",
+    "Dùng find(), substr(), replace()",
+    "Ứng dụng trong bài toán thực tế"
+  ],
+  content: `
+<h1>Hàm string thường dùng</h1>
+
+<h2>1. Các hàm quan trọng</h2>
+<table>
+<tr><th>Hàm</th><th>Công dụng</th><th>Ví dụ</th></tr>
+<tr><td><code>length()</code></td><td>Đo độ dài</td><td><code>s.length() = 5</code></td></tr>
+<tr><td><code>empty()</code></td><td>Chuỗi rỗng?</td><td><code>s.empty() = true</code></td></tr>
+<tr><td><code>substr(pos, len)</code></td><td>Cắt đoạn</td><td><code>s.substr(1,3) = "ell"</code></td></tr>
+<tr><td><code>find(sub)</code></td><td>Tìm vị trí</td><td><code>s.find("o") = 4</code></td></tr>
+<tr><td><code>replace(from, len, str)</code></td><td>Thay đoạn</td><td><code>s.replace(0,5,"Hi")</code></td></tr>
+</table>
+
+<h2>2. Tìm kiếm từ trong chuỗi</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Xin chao, toi la Bao"</span>;
+<span class="kw">size_t</span> pos = s.find(<span class="str">"Bao"</span>);
+<span class="kw">if</span> (pos != <span class="kw">string</span>::npos) {
+    cout &lt;&lt; <span class="str">"Tim thay o vi tri: "</span> &lt;&lt; pos;
+}
+<span class="cmt">// In ra: Tim thay o vi tri: 16</span>`)}
+
+<h2>3. Cắt chuỗi thành các từ</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Xin chao the gioi"</span>;
+stringstream ss(s);
+<span class="kw">string</span> word;
+<span class="kw">while</span> (ss &gt;&gt; word) {
+    cout &lt;&lt; word &lt;&lt; <span class="str">"\n"</span>;
+}`)}
+
+<h2>4. Thay thế trong chuỗi</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Hello World"</span>;
+s.replace(<span class="num">0</span>, <span class="num">5</span>, <span class="str">"Hi"</span>);
+<span class="cmt">// s = "Hi World"</span>`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Dùng <code>find()</code> khi chỉ cần kiểm tra tồn tại (nhanh)</li>
+<li><code>substr(pos, len)</code> — cắt từ vị trí pos, lấy len ký tự</li>
+<li><code>string::npos</code> là giá trị đặc biệt, không phải -1</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Dùng find(), substr() để xử lý chuỗi
+
+    return 0;
+}`
+};
+
+// --- Bài 6.3: Duyệt &amp; tìm kiếm trong string ---
+LESSONS["6.3"] = {
+  title: "Bài 6.3 — Duyệt &amp; tìm kiếm trong string",
+  objectives: [
+    "Duyệt từng ký tự trong string",
+    "Đếm số lần xuất hiện của ký tự",
+    "Tìm kiếm thủ công và bằng find()"
+  ],
+  content: `
+<h1>Duyệt &amp; tìm kiếm trong string</h1>
+
+<h2>1. Duyệt từng ký tự</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Hello"</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; s.length(); i++) {
+    cout &lt;&lt; s[i] &lt;&lt; <span class="str">" "</span>;
+}
+<span class="cmt">// In ra: H e l l o</span>
+
+<span class="cmt">// Cách C++11 (range-based for)</span>
+<span class="kw">for</span> (<span class="kw">char</span> c : s) {
+    cout &lt;&lt; c &lt;&lt; <span class="str">" "</span>;
+}`)}
+
+<h2>2. Đếm số lần xuất hiện</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Hello"</span>;
+<span class="kw">char</span> c = <span class="str">'o'</span>;
+<span class="kw">int</span> dem = <span class="num">0</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; s.length(); i++) {
+    <span class="kw">if</span> (s[i] == c) dem++;
+}
+cout &lt;&lt; <span class="str">"So lan xuat hien: "</span> &lt;&lt; dem;
+<span class="cmt">// So lan xuat hien: 1</span>`)}
+
+<h2>3. Tìm kiếm xâu con (substring)</h2>
+${code('cpp', `<span class="kw">string</span> text = <span class="str">"Xin chao, toi la Bao"</span>;
+<span class="kw">string</span> sub = <span class="str">"Bao"</span>;
+
+<span class="cmt">// Cách 1: Dùng find()</span>
+<span class="kw">if</span> (text.find(sub) != <span class="kw">string</span>::npos) {
+    cout &lt;&lt; <span class="str">"Tim thay"</span>;
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Duyệt bằng index khi cần vị trí: <code>for (int i = 0; i &lt; s.length(); i++)</code></li>
+<li>Duyệt bằng range-based for khi chỉ cần giá trị: <code>for (char c : s)</code></li>
+<li><code>find()</code> trả về <code>string::npos</code> nếu không tìm thấy</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Duyệt và tìm kiếm trong string
+
+    return 0;
+}`
+};
+
+// --- Bài 6.4: Xâu con &amp; prefix ---
+LESSONS["6.4"] = {
+  title: "Bài 6.4 — Xâu con &amp; prefix",
+  objectives: [
+    "Hiểu xâu con (substring) là gì",
+    "Biết cách kiểm tra prefix, suffix",
+    "Ứng dụng trong bài toán thực tế"
+  ],
+  content: `
+<h1>Xâu con &amp; prefix</h1>
+
+<h2>1. Xâu con (substring)</h2>
+<p><strong>Xâu con</strong> là đoạn liên tiếp của chuỗi gốc.</p>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Xin chao"</span>;
+<span class="kw">string</span> sub = s.substr(<span class="num">4</span>, <span class="num">4</span>);  <span class="cmt">// "chao"</span>
+<span class="kw">string</span> prefix = s.substr(<span class="num">0</span>, <span class="num">3</span>); <span class="cmt">// "Xin"</span>
+<span class="kw">string</span> suffix = s.substr(<span class="num">4</span>);     <span class="cmt">// "chao" (từ index 4 đến cuối)</span>`)}
+
+<h2>2. Kiểm tra prefix/suffix</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"Xin chao"</span>;
+<span class="kw">string</span> p = <span class="str">"Xin"</span>;
+<span class="kw">string</span> q = <span class="str">"chao"</span>;
+
+<span class="kw">bool</span> isPrefix = (s.substr(<span class="num">0</span>, p.length()) == p);
+<span class="kw">bool</span> isSuffix = (s.substr(s.length() - q.length()) == q);
+
+cout &lt;&lt; isPrefix &lt;&lt; <span class="str">" "</span> &lt;&lt; isSuffix;
+<span class="cmt">// 1 1</span>`)}
+
+<h2>3. Ứng dụng thực tế</h2>
+<ul>
+<li>Kiểm tra email: <code>user@domain.com</code> — prefix <code>"user@"</code>, suffix <code>".com"</code></li>
+<li>Tìm URL trong text: kiểm tra prefix <code>"http://"</code> hoặc <code>"https://"</code></li>
+<li>Parse log: đọc prefix (timestamp), suffix (message)</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li><code>substr(0, len)</code> → lấy prefix</li>
+<li><code>substr(s.length() - len)</code> → lấy suffix</li>
+<li>So sánh bằng <code>==</code> để kiểm tra</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Kiểm tra prefix và suffix
+
+    return 0;
+}`
+};
+
+// --- Bài 6.5: Xâu &amp; số ---
+LESSONS["6.5"] = {
+  title: "Bài 6.5 — Xâu &amp; số",
+  objectives: [
+    "Chuyển string sang số và ngược lại",
+    "Xử lý string chứa số",
+    "Ứng dụng parse số từ chuỗi"
+  ],
+  content: `
+<h1>Xâu &amp; số</h1>
+
+<h2>1. Số → string</h2>
+${code('cpp', `<span class="kw">int</span> n = <span class="num">42</span>;
+<span class="kw">string</span> s = to_string(n);  <span class="cmt">// "42"</span>
+
+<span class="kw">double</span> d = <span class="num">3.14</span>;
+<span class="kw">string</span> s2 = to_string(d);  <span class="cmt">// "3.140000" (6 chữ số thập phân)</span>`)}
+
+<h2>2. String → số</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"123"</span>;
+<span class="kw">int</span> n = stoi(s);  <span class="cmt">// 123</span>
+
+<span class="kw">string</span> s2 = <span class="str">"3.14"</span>;
+<span class="kw">double</span> d = stod(s2);  <span class="cmt">// 3.14</span>
+
+<span class="kw">string</span> s3 = <span class="str">"9999999999"</span>;
+<span class="kw">long</span> <span class="kw">long</span> n2 = stoll(s3);  <span class="cmt">// 9999999999</span>`)}
+
+<h2>3. Parse số từ chuỗi có dấu</h2>
+${code('cpp', `<span class="kw">string</span> s = <span class="str">"1,234,567"</span>;
+<span class="kw">string</span> t = <span class="str">""</span>;
+<span class="kw">for</span> (<span class="kw">char</span> c : s) {
+    <span class="kw">if</span> (isdigit(c)) t += c;
+}
+<span class="kw">int</span> n = stoi(t);  <span class="cmt">// 1234567</span>`)}
+
+<h2>4. Ứng dụng thực tế</h2>
+<ul>
+<li>Parse số từ input có dấu phẩy</li>
+<li>Định dạng số (thousands separator)</li>
+<li>Convert mã số (ID, mã bưu chính) thành số</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li><code>to_string(n)</code> — số → string</li>
+<li><code>stoi(s)</code> — string → int, <code>stod(s)</code> — string → double</li>
+<li>Lọc ký tự số bằng <code>isdigit(c)</code> trước khi convert</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Chuyển đổi string sang số và ngược lại
+
+    return 0;
+}`
+};
+
+// --- Bài 6.6: Tổng kết chương 6 ---
+LESSONS["6.6"] = {
+  title: "Bài 6.6 — Tổng kết chương 6",
+  objectives: [
+    "Ôn tập xâu ký tự",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 6</h1>
+
+<h2>Bảng tóm tắt</h2>
+<table>
+<tr><th>Khái niệm</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>string</td><td><code>string s = "abc"</code></td><td>Lưu chuỗi</td></tr>
+<tr><td>length()</td><td><code>s.length()</code></td><td>Đo độ dài</td></tr>
+<tr><td>substr()</td><td><code>s.substr(1, 3)</code></td><td>Cắt đoạn</td></tr>
+<tr><td>find()</td><td><code>s.find("o")</code></td><td>Tìm vị trí</td></tr>
+<tr><td>stoi()</td><td><code>stoi("123")</code></td><td>String → int</td></tr>
+<tr><td>to_string()</td><td><code>to_string(42)</code></td><td>int → string</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Nhập tên, in ra chữ hoa (dùng <code>toupper</code>)</li>
+<li>Kiểm tra email có chứa <code>@</code> và <code>.</code> không</li>
+<li>Đếm số từ trong câu (tách bằng khoảng trắng)</li>
+<li>Parse chuỗi <code>"1,234,567"</code> thành số 1234567</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 6. Sang chương 7, chúng ta sẽ học về <strong>hàm (function)</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết chương trình xử lý string
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 7: Hàm (function) (6 bài)
+// ============================================================
+
+// --- Bài 7.1: Hàm cơ bản ---
+LESSONS["7.1"] = {
+  title: "Bài 7.1 — Hàm cơ bản",
+  objectives: [
+    "Hiểu cú pháp khai báo hàm",
+    "Biết cách gọi hàm và truyền tham số",
+    "Hiểu giá trị trả về của hàm"
+  ],
+  content: `
+<h1>Hàm cơ bản</h1>
+
+<h2>1. Cú pháp khai báo hàm</h2>
+${code('cpp', `<span class="kw">kiểu_trả_về</span> <span class="fn">tên_hàm</span>(<span class="kw">list</span>_<span class="kw">tham_số</span>) {
+    <span class="cmt">// thân hàm</span>
+    <span class="kw">return</span> giá_trị;
+}`)}
+
+<h2>2. Ví dụ cơ bản</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">cong</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> a + b;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> x = cong(<span class="num">3</span>, <span class="num">5</span>);  <span class="cmt">// x = 8</span>
+    cout &lt;&lt; x;
+    <span class="kw">return</span> <span class="num">0</span>;
+}`)}
+
+<h2>3. Hàm không có giá trị trả về</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">in_ra</span>(<span class="kw">int</span> x) {
+    cout &lt;&lt; x &lt;&lt; <span class="str">"\n"</span>;
+}
+
+<span class="kw">void</span> <span class="fn">main</span>() {
+    in_ra(<span class="num">42</span>);
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Dùng <code>void</code> khi hàm không trả về giá trị</li>
+<li>Đặt khai báo hàm TRƯỚC <code>main()</code> hoặc dùng prototype</li>
+<li>Tham số nên có tên dễ hiểu</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int cong(int a, int b) {
+    return a + b;
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết hàm tính tích và gọi
+
+    return 0;
+}`
+};
+
+// --- Bài 7.2: Tham số (truyền giá trị & tham chiếu) ---
+LESSONS["7.2"] = {
+  title: "Bài 7.2 — Tham số (truyền giá trị &amp; tham chiếu)",
+  objectives: [
+    "Hiểu sự khác nhau giữa pass by value và pass by reference",
+    "Biết khi nào dùng tham chiếu",
+    "Ứng dụng trong bài toán thực tế"
+  ],
+  content: `
+<h1>Tham số: giá trị &amp; tham chiếu</h1>
+
+<h2>1. Pass by value (mặc định)</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">doi_tham_số</span>(<span class="kw">int</span> x) {  <span class="cmt">// x là bản copy</span>
+    x = x * <span class="num">2</span>;  <span class="cmt">// Chỉ đổi bản copy, không ảnh hưởng bên ngoài</span>
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> a = <span class="num">5</span>;
+    doi_tham_số(a);
+    cout &lt;&lt; a;  <span class="cmt">// 5 (không đổi)</span>
+}`)}
+
+<h2>2. Pass by reference (tham chiếu)</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">doi_tham_chiếu</span>(<span class="kw">int</span>&amp; x) {  <span class="cmt">// x là reference</span>
+    x = x * <span class="num">2</span>;  <span class="cmt">// Đổi trực tiếp biến gốc</span>
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> a = <span class="num">5</span>;
+    doi_tham_chiếu(a);
+    cout &lt;&lt; a;  <span class="cmt">// 10 (đã đổi)</span>
+}`)}
+
+<h2>3. So sánh</h2>
+<table>
+<tr><th>Pass by value</th><th>Pass by reference</th></tr>
+<tr><td><code>void f(int x)</code></td><td><code>void f(int&amp; x)</code></td></tr>
+<tr><td>Bản copy, không ảnh hưởng gốc</td><td>Reference, đổi trực tiếp gốc</td></tr>
+<tr><td>An toàn nhưng tốn bộ nhớ (với struct/lớn)</td><td>Nhanh, không copy</td></tr>
+</table>
+
+<div class="callout good">
+<b>Khi nào dùng tham chiếu?</b>
+<ul>
+<li>Đổi giá trị trong hàm (cần sửa biến gốc)</li>
+<li>Truyền struct/vector lớn (tránh copy tốn kém)</li>
+<li>Dùng <code>const T&amp;</code> khi chỉ đọc, không sửa (an toàn + nhanh)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+void doi_trao(int&amp; a, int&amp; b) {
+    int tmp = a;
+    a = b;
+    b = tmp;
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết hàm tính max bằng tham chiếu
+
+    return 0;
+}`
+};
+
+// --- Bài 7.3: Đệ quy (dẫn nhập) ---
+LESSONS["7.3"] = {
+  title: "Bài 7.3 — Đệ quy (dẫn nhập)",
+  objectives: [
+    "Hiểu đệ quy là gì",
+    "Biết cách viết hàm đệ quy với base case",
+    "Ứng dụng đệ quy trong bài toán thực tế"
+  ],
+  content: `
+<h1>Đệ quy (dẫn nhập)</h1>
+
+<h2>1. Đệ quy là gì?</h2>
+<p><strong>Đệ quy</strong> là hàm gọi chính nó để giải bài toán nhỏ hơn, rồi kết hợp kết quả.</p>
+
+<h2>2. Ví dụ: Tính giai thừa</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">giai_thua</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;  <span class="cmt">// Base case</span>
+    <span class="kw">return</span> n * giai_thua(n - <span class="num">1</span>);  <span class="cmt">// Recursive case</span>
+}
+
+<span class="cmt">// giai_thua(5) = 5 * 4 * 3 * 2 * 1 = 120</span>`)}
+
+<h2>3. Ví dụ: Tổng 1..n</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">tong</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n == <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;  <span class="cmt">// Base case</span>
+    <span class="kw">return</span> n + tong(n - <span class="num">1</span>);  <span class="cmt">// Recursive case</span>
+}`)}
+
+<div class="callout bad">
+<b>Nguyên tắc đệ quy</b>
+<ul>
+<li>BẮT BUỘC có <strong>base case</strong> (điều kiện dừng)</li>
+<li>Mỗi lần gọi đệ quy phải tiến gần hơn tới base case</li>
+<li>Không có base case → stack overflow (vô hạn)</li>
+</ul>
+</div>
+
+<div class="callout good">
+<b>Độ phức tạp</b>
+<ul>
+<li>Đệ quy tuyến tính: O(n) thời gian, O(n) stack</li>
+<li>Đệ quy phân rã (nhiều nhánh): có thể O(2^n) — cần memo (sẽ học ở DP)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n-1) + fib(n-2);
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    cout << fib(10); // 55
+
+    return 0;
+}`
+};
+
+// --- Bài 7.4: Overloading ---
+LESSONS["7.4"] = {
+  title: "Bài 7.4 — Overloading",
+  objectives: [
+    "Hiểu hàm overloading là gì",
+    "Biết cách khai báo nhiều hàm cùng tên",
+    "Ứng dụng overloading trong code"
+  ],
+  content: `
+<h1>Overloading</h1>
+
+<h2>1. Overloading là gì?</h2>
+<p>Viết nhiều hàm cùng tên nhưng <strong>khác số lượng/kiểu tham số</strong>. Compiler chọn đúng hàm dựa trên tham số truyền vào.</p>
+
+<h2>2. Ví dụ</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">tong</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> a + b;
+}
+
+<span class="kw">int</span> <span class="fn">tong</span>(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> c) {
+    <span class="kw">return</span> a + b + c;
+}
+
+<span class="kw">double</span> <span class="fn">tong</span>(<span class="kw">double</span> a, <span class="kw">double</span> b) {
+    <span class="kw">return</span> a + b;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    cout &lt;&lt; tong(<span class="num">1</span>, <span class="num">2</span>);        <span class="cmt">// gọi hàm 2 tham số int</span>
+    cout &lt;&lt; tong(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>);  <span class="cmt">// gọi hàm 3 tham số int</span>
+    cout &lt;&lt; tong(<span class="num">1.5</span>, <span class="num">2.5</span>);   <span class="cmt">// gọi hàm 2 tham số double</span>
+}`)}
+
+<h2>3. Nguyên tắc</h2>
+<ul>
+<li>Cùng tên, khác <strong>số lượng</strong> hoặc <strong>kiểu</strong> tham số</li>
+<li>Không thể overloading chỉ bằng giá trị trả về</li>
+<li>Compiler chọn hàm "gần nhất" với tham số truyền vào</li>
+</ul>
+
+<div class="callout good">
+<b>Ứng dụng</b>
+Overloading phổ biến trong STL: <code>sort(a, b)</code>, <code>sort(a, b, cmp)</code>, <code>find(v, x)</code>, <code>find(v, x, y)</code>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int abs(int x) { return x >= 0 ? x : -x; }
+double abs(double x) { return x >= 0 ? x : -x; }
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết hàm max overloading
+
+    return 0;
+}`
+};
+
+// --- Bài 7.5: Phạm vi biến ---
+LESSONS["7.5"] = {
+  title: "Bài 7.5 — Phạm vi biến",
+  objectives: [
+    "Hiểu phạm vi (scope) của biến",
+    "Biết biến local, global, static",
+    "Tránh lỗi do phạm vi biến"
+  ],
+  content: `
+<h1>Phạm vi biến</h1>
+
+<h2>1. Biến global (toàn cục)</h2>
+${code('cpp', `<span class="kw">int</span> n = <span class="num">100</span>;  <span class="cmt">// Global — dùng được mọi nơi</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    cout &lt;&lt; n;  <span class="cmt">// 100</span>
+}`)}
+
+<h2>2. Biến local (trong hàm)</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">f</span>() {
+    <span class="kw">int</span> x = <span class="num">5</span>;  <span class="cmt">// Local — chỉ dùng trong f()</span>
+    <span class="kw">return</span> x;
+}
+
+<span class="kw">int</span> <span class="fn">g</span>() {
+    <span class="cmt">// Không thấy x ở đây</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}`)}
+
+<h2>3. Biến trong block (trong vòng lặp/if)</h2>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">10</span>; i++) {
+    <span class="kw">int</span> x = i * <span class="num">2</span>;  <span class="cmt">// x chỉ tồn tại trong vòng lặp</span>
+    cout &lt;&lt; x;
+}
+<span class="cmt">// i và x không tồn tại ở đây (i trong C++03, nhưng C++11 i vẫn dùng được)</span>`)}
+
+<h2>4. static (giữ giá trị giữa các lần gọi)</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">dem</span>() {
+    <span class="kw">static</span> <span class="kw">int</span> count = <span class="num">0</span>;  <span class="cmt">// Giữ giá trị giữa các lần gọi</span>
+    count++;
+    cout &lt;&lt; count;
+}
+<span class="cmt">// dem() → 1, dem() → 2, dem() → 3</span>`)}
+
+<div class="callout good">
+<b>Nguyên tắc</b>
+<ul>
+<li>Dùng biến local khi có thể (an toàn, không ảnh hưởng global)</li>
+<li>Dùng global khi nhiều hàm cần dùng chung</li>
+<li>Dùng <code>static</code> khi cần đếm/giữ trạng thái giữa các lần gọi</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+void showCount() {
+    static int count = 0;
+    count++;
+    cout << "Lan goi thu " << count << endl;
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    showCount();
+    showCount();
+    showCount();
+
+    return 0;
+}`
+};
+
+// --- Bài 7.6: Tổng kết chương 7 ---
+LESSONS["7.6"] = {
+  title: "Bài 7.6 — Tổng kết chương 7",
+  objectives: [
+    "Ôn tập hàm",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 7</h1>
+
+<h2>Bảng tóm tắt</h2>
+<table>
+<tr><th>Khái niệm</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>Hàm cơ bản</td><td><code>int f(int a) { return a; }</code></td><td>Tách logic</td></tr>
+<tr><td>Pass by value</td><td><code>void f(int x)</code></td><td>Chỉ đọc, không sửa</td></tr>
+<tr><td>Pass by ref</td><td><code>void f(int&amp; x)</code></td><td>Sửa biến gốc, truyền struct lớn</td></tr>
+<tr><td>Đệ quy</td><td><code>int f(int n) { return n&lt;=1 ? 1 : n*f(n-1); }</code></td><td>Bài toán phân rã</td></tr>
+<tr><td>Overloading</td><td><code>int f(int); int f(double);</code></td><td>Cùng tên, khác tham số</td></tr>
+<tr><td>static</td><td><code>static int x = 0;</code></td><td>Giữ giá trị giữa các lần gọi</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Viết hàm tính lũy thừa <code>a^b</code> bằng đệ quy</li>
+<li>Viết hàm kiểm tra số nguyên tố (dùng đệ quy)</li>
+<li>Overload hàm <code>max</code> cho 2, 3 tham số</li>
+<li>Dùng <code>static</code> để đếm số lần gọi hàm</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 7. Sang chương 8, chúng ta sẽ học về <strong>con trỏ &amp; tham chiếu</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết chương trình sử dụng hàm
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 8: Con trỏ & Tham chiếu (5 bài)
+// ============================================================
+
+// --- Bài 8.1: Con trỏ ---
+LESSONS["8.1"] = {
+  title: "Bài 8.1 — Con trỏ",
+  objectives: [
+    "Hiểu con trỏ là gì",
+    "Biết cách khai báo và dùng con trỏ",
+    "Hiểu toán tử * và &"
+  ],
+  content: `
+<h1>Con trỏ</h1>
+
+<h2>1. Con trỏ là gì?</h2>
+<p><strong>Con trỏ</strong> (pointer) là biến lưu <strong>địa chỉ</strong> của một biến khác trong bộ nhớ.</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `<span class="kw">int</span> a = <span class="num">10</span>;
+<span class="kw">int</span>* p = &amp;a;  <span class="cmt">// p là con trỏ trỏ tới a</span>
+
+cout &lt;&lt; p;    <span class="cmt">// in ra địa chỉ của a (số hex)</span>
+cout &lt;&lt; *p;   <span class="cmt">// in ra giá trị tại địa chỉ p → 10 (deref)</span>
+cout &lt;&lt; &amp;a;   <span class="cmt">// in ra địa chỉ của a (address)</span>`)}
+
+<h2>3. Gán qua con trỏ</h2>
+${code('cpp', `*p = <span class="num">20</span>;  <span class="cmt">// đổi giá trị tại địa chỉ p → a = 20</span>
+cout &lt;&lt; a;   <span class="cmt">// 20 (a bị đổi)</span>`)}
+
+<h2>4. Con trỏ NULL</h2>
+${code('cpp', `<span class="kw">int</span>* p = <span class="kw">nullptr</span>;  <span class="cmt">// C++11 (khuyến dùng)</span>
+<span class="cmt">// Không được deref con trỏ nullptr → crash</span>`)}
+
+<div class="callout bad">
+<b>Bẫy con trỏ</b>
+<ul>
+<li>Deref con trỏ nullptr → segmentation fault</li>
+<li>Con trỏ "dangling" (trỏ tới bộ nhớ đã free) → undefined behavior</li>
+<li>Con trỏ phải trỏ tới kiểu đúng: <code>int*</code> không trỏ tới <code>double</code></li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int a = 42;
+    int* p = &a;
+    cout << "Dia chi: " << p << endl;
+    cout << "Gia tri: " << *p << endl;
+
+    return 0;
+}`
+};
+
+// --- Bài 8.2: Con trỏ & mảng ---
+LESSONS["8.2"] = {
+  title: "Bài 8.2 — Con trỏ &amp; mảng",
+  objectives: [
+    "Hiểu mối quan hệ giữa con trỏ và mảng",
+    "Biết cách duyệt mảng bằng con trỏ",
+    "Hiểu tại sao mảng truyền vào hàm thành con trỏ"
+  ],
+  content: `
+<h1>Con trỏ &amp; mảng</h1>
+
+<h2>1. Mảng thực chất là con trỏ</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>};
+
+<span class="kw">int</span>* p = a;  <span class="cmt">// p trỏ tới a[0]</span>
+cout &lt;&lt; *p;     <span class="cmt">// 10 (a[0])</span>
+cout &lt;&lt; *(p + <span class="num">2</span>);  <span class="cmt">// 30 (a[2])</span>
+
+<span class="cmt">// a[i] ≡ *(a + i) — cùng một thứ</span>`)}
+
+<h2>2. Duyệt mảng bằng con trỏ</h2>
+${code('cpp', `<span class="kw">int</span> a[<span class="num">5</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>};
+<span class="kw">int</span>* p = a;
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+    cout &lt;&lt; *(p + i) &lt;&lt; <span class="str">" "</span>;  <span class="cmt">// hoặc p[i]</span>
+}`)}
+
+<h2>3. Truyền mảng vào hàm</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">in_mang</span>(<span class="kw">int</span> a[], <span class="kw">int</span> n) {  <span class="cmt">// a[] ≡ int* a</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+        cout &lt;&lt; a[i] &lt;&lt; <span class="str">" "</span>;
+    }
+}
+
+<span class="cmt">// Khi truyền mảng vào hàm, chỉ truyền con trỏ (địa chỉ đầu)</span>
+<span class="cmt">// Không có copy, không có size — cần truyền n đi kèm</span>`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li><code>arr[i]</code> và <code>*(arr + i)</code> là giống nhau</li>
+<li>Truyền mảng vào hàm: luôn truyền thêm <code>int n</code> (độ dài)</li>
+<li>Khai báo <code>void f(int a[])</code> và <code>void f(int* a)</code> là giống nhau</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+void inMang(int* a, int n) {
+    for (int i = 0; i < n; i++) {
+        cout << a[i] << " ";
+    }
+    cout << endl;
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int a[] = {5, 3, 8, 1, 9};
+    inMang(a, 5);
+
+    return 0;
+}`
+};
+
+// --- Bài 8.3: Con trỏ động (new/delete) ---
+LESSONS["8.3"] = {
+  title: "Bài 8.3 — Con trỏ động (new/delete)",
+  objectives: [
+    "Hiểu bộ nhớ động là gì",
+    "Biết cách dùng new/delete",
+    "Tránh memory leak"
+  ],
+  content: `
+<h1>Con trỏ động (new/delete)</h1>
+
+<h2>1. Bộ nhớ động là gì?</h2>
+<p>Bộ nhớ động (heap) được cấp phát khi chạy, không cần biết size trước. Dùng <code>new</code> để cấp, <code>delete</code> để trả về.</p>
+
+<h2>2. Cấp phát &amp; giải phóng</h2>
+${code('cpp', `<span class="kw">int</span>* p = <span class="kw">new</span> <span class="kw">int</span>(<span class="num">42</span>);  <span class="cmt">// Cấp 1 ô int, gán 42</span>
+cout &lt;&lt; *p;  <span class="cmt">// 42</span>
+delete p;    <span class="cmt">// Trả bộ nhớ</span>
+
+<span class="kw">int</span>* arr = <span class="kw">new</span> <span class="kw">int</span>[<span class="num">100</span>];  <span class="cmt">// Cấp mảng 100 phần tử</span>
+arr[<span class="num">0</span>] = <span class="num">5</span>;
+delete[] arr;  <span class="cmt">// Trả mảng (phải có [])</span>`)}
+
+<h2>3. Memory leak</h2>
+${code('cpp', `<span class="kw">int</span>* p = <span class="kw">new</span> <span class="kw">int</span>(<span class="num">10</span>);
+<span class="cmt">// Quên delete p → memory leak!</span>
+<span class="cmt">// Bộ nhớ không được trả về, chạy nhiều lần sẽ hết RAM</span>`)}
+
+<div class="callout bad">
+<b>Nguyên tắc vàng</b>
+<ul>
+<li><code>new</code> → phải có <code>delete</code> tương ứng</li>
+<li><code>new[]</code> → phải có <code>delete[]</code> (khác <code>delete</code>)</li>
+<li>Sau <code>delete</code>, đặt <code>p = nullptr</code> để tránh "dangling pointer"</li>
+<li>Không gọi <code>delete</code> 2 lần trên cùng một con trỏ</li>
+</ul>
+</div>
+
+<div class="callout good">
+<b>Trong thi</b>
+Hầu hết không cần <code>new/delete</code> — dùng <code>vector</code> (tự quản lý bộ nhớ) thay vì mảng con trỏ động.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int* p = new int(42);
+    cout << *p << endl;
+    delete p;
+    p = nullptr;
+
+    return 0;
+}`
+};
+
+// --- Bài 8.4: Tham chiếu ---
+LESSONS["8.4"] = {
+  title: "Bài 8.4 — Tham chiếu",
+  objectives: [
+    "Hiểu tham chiếu là gì",
+    "Biết khác nhau giữa tham chiếu và con trỏ",
+    "Ứng dụng tham chiếu trong code"
+  ],
+  content: `
+<h1>Tham chiếu (reference)</h1>
+
+<h2>1. Tham chiếu là gì?</h2>
+<p><strong>Tham chiếu</strong> là "biệt danh" của biến khác. Dùng <code>&amp;</code> khi khai báo.</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `<span class="kw">int</span> a = <span class="num">10</span>;
+<span class="kw">int</span>&amp; ref = a;  <span class="cmt">// ref là biệt danh của a</span>
+
+ref = <span class="num">20</span>;  <span class="cmt">// đổi a (ref và a là cùng một ô)</span>
+cout &lt;&lt; a;  <span class="cmt">// 20</span>`)}
+
+<h2>3. Con trỏ vs tham chiếu</h2>
+<table>
+<tr><th>Con trỏ</th><th>Tham chiếu</th></tr>
+<tr><td><code>int* p = &amp;a;</code></td><td><code>int&amp; ref = a;</code></td></tr>
+<tr><td>Phải deref: <code>*p</code></td><td>Dùng trực tiếp: <code>ref</code></td></tr>
+<tr><td>Thay đổi được con trỏ</td><td>Không thay đổi được (ref gắn với a)</td></tr>
+<tr><td>Null được</td><td>Không null được</td></tr>
+</table>
+
+<h2>4. Tham chiếu trong hàm</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">doi_trao</span>(<span class="kw">int</span>&amp; a, <span class="kw">int</span>&amp; b) {
+    <span class="kw">int</span> tmp = a;
+    a = b;
+    b = tmp;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> x = <span class="num">1</span>, y = <span class="num">2</span>;
+    doi_trao(x, y);  <span class="cmt">// x=2, y=1</span>
+}`)}
+
+<h2>5. const reference (chỉ đọc)</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">in_ra</span>(<span class="kw">const</span> <span class="kw">int</span>&amp; x) {  <span class="cmt">// Không sửa được x</span>
+    cout &lt;&lt; x;
+}`)}
+
+<div class="callout good">
+<b>Khi nào dùng tham chiếu?</b>
+<ul>
+<li>Truyền struct/vector lớn (tránh copy)</li>
+<li>Đổi giá trị trong hàm</li>
+<li>Dùng <code>const T&amp;</code> khi chỉ đọc (nhanh + an toàn)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+void doiTrao(int&amp; a, int&amp; b) {
+    int tmp = a;
+    a = b;
+    b = tmp;
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int x = 5, y = 10;
+    cout << x << " " << y << endl;
+    doiTrao(x, y);
+    cout << x << " " << y << endl;
+
+    return 0;
+}`
+};
+
+// --- Bài 8.5: Tổng kết chương 8 ---
+LESSONS["8.5"] = {
+  title: "Bài 8.5 — Tổng kết chương 8",
+  objectives: [
+    "Ôn tập con trỏ &amp; tham chiếu",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 8</h1>
+
+<h2>Bảng tóm tắt</h2>
+<table>
+<tr><th>Khái niệm</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>Con trỏ</td><td><code>int* p = &amp;a;</code></td><td>Cần truy cập địa chỉ, new/delete</td></tr>
+<tr><td>Deref con trỏ</td><td><code>*p</code></td><td>Truy cập giá trị</td></tr>
+<tr><td>Address</td><td><code>&amp;a</code></td><td>Lấy địa chỉ biến</td></tr>
+<tr><td>Con trỏ nullptr</td><td><code>int* p = nullptr;</code></td><td>Con trỏ rỗng</td></tr>
+<tr><td>Mảng = con trỏ</td><td><code>arr[i] ≡ *(arr+i)</code></td><td>Hiểu cơ chế mảng</td></tr>
+<tr><td>new/delete</td><td><code>new int(10)</code> / <code>delete p</code></td><td>Bộ nhớ động</td></tr>
+<tr><td>Tham chiếu</td><td><code>int&amp; ref = a;</code></td><td>Biệt danh biến</td></tr>
+<tr><td>const ref</td><td><code>const int&amp; x</code></td><td>Chỉ đọc, không copy</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Viết hàm <code>int* tim(int a[], int n, int x)</code> trả về con trỏ tới x</li>
+<li>Viết hàm đổi giá trị 2 biến bằng tham chiếu</li>
+<li>Dùng <code>new/delete</code> để cấp phát mảng động size n</li>
+<li>So sánh: truyền struct bằng value vs reference — cái nào nhanh hơn?</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 8. Sang chương 9, chúng ta sẽ học về <strong>struct &amp; pair</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+struct Hocsinh {
+    string ten;
+    int diem;
+};
+
+void inHocSinh(const Hocsinh&amp; hs) {
+    cout << hs.ten << ": " << hs.diem << endl;
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    Hocsinh hs = {"Bao", 95};
+    inHocSinh(hs);
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 9: Cấu trúc dữ liệu: Struct & Pair (5 bài)
+// ============================================================
+
+// --- Bài 9.1: Struct ---
+LESSONS["9.1"] = {
+  title: "Bài 9.1 — Struct",
+  objectives: [
+    "Hiểu struct là gì",
+    "Biết cách khai báo và dùng struct",
+    "Ứng dụng struct trong bài toán"
+  ],
+  content: `
+<h1>Struct</h1>
+
+<h2>1. Struct là gì?</h2>
+<p><strong>Struct</strong> (cấu trúc) là nhóm các biến cùng liên quan, đặt trong một kiểu dữ liệu tự định nghĩa.</p>
+
+<h2>2. Khai báo &amp; dùng struct</h2>
+${code('cpp', `<span class="kw">struct</span> <span class="fn">HocSinh</span> {
+    <span class="kw">string</span> ten;
+    <span class="kw">int</span> diem;
+    <span class="kw">char</span> gioi_tinh;
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    HocSinh a;
+    a.ten = <span class="str">"Bao"</span>;
+    a.diem = <span class="num">95</span>;
+    cout &lt;&lt; a.ten &lt;&lt; <span class="str">": "</span> &lt;&lt; a.diem;
+
+    <span class="cmt">// Khởi tạo nhanh (C++ aggregate)</span>
+    HocSinh b = {<span class="str">"Lan"</span>, <span class="num">88</span>, <span class="str">'N'</span>};
+}`)}
+
+<h2>3. Mảng struct</h2>
+${code('cpp', `<span class="kw">struct</span> <span class="fn">Diem</span> { <span class="kw">int</span> toan, ly, hoa; };
+Diem d[<span class="num">5</span>];  <span class="cmt">// Mảng 5 phần tử struct</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+    cin &gt;&gt; d[i].toan &gt;&gt; d[i].ly &gt;&gt; d[i].hoa;
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Struct là cách nhóm dữ liệu liên quan (khác <code>class</code> — struct default public)</li>
+<li>Dùng struct cho "điểm" (x,y), "học sinh", "môn học", v.v.</li>
+<li>Khởi tạo nhanh: <code>T a = {val1, val2, ...}</code></li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+struct HocSinh {
+    string ten;
+    int diem;
+};
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Khai báo mảng struct, nhập và tính tổng điểm
+
+    return 0;
+}`
+};
+
+// --- Bài 9.2: Struct & hàm ---
+LESSONS["9.2"] = {
+  title: "Bài 9.2 — Struct &amp; hàm",
+  objectives: [
+    "Biết cách viết hàm nhận/trả về struct",
+    "Hiểu khi nào truyền struct bằng value vs reference",
+    "Ứng dụng struct với vector"
+  ],
+  content: `
+<h1>Struct &amp; hàm</h1>
+
+<h2>1. Hàm nhận struct</h2>
+${code('cpp', `<span class="kw">struct</span> <span class="fn">Diem</span> { <span class="kw">int</span> toan, ly, hoa; };
+
+<span class="kw">int</span> <span class="fn">tong</span>(<span class="kw">const</span> Diem&amp; d) {  <span class="cmt">// const ref — tránh copy</span>
+    <span class="kw">return</span> d.toan + d.ly + d.hoa;
+}`)}
+
+<h2>2. Hàm trả về struct</h2>
+${code('cpp', `<span class="kw">struct</span> <span class="fn">KetQua</span> { <span class="kw">int</span> tong, trung_binh; };
+
+KetQua <span class="fn">tinh</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> {a + b, (a + b) / <span class="num">2</span>};  <span class="cmt">// C++11: brace init</span>
+}`)}
+
+<h2>3. Struct trong vector</h2>
+${code('cpp', `<span class="kw">vector</span>&lt;Diem&gt; ds;
+ds.push_back({<span class="num">9</span>, <span class="num">8</span>, <span class="num">7</span>});
+ds.push_back({<span class="num">5</span>, <span class="num">10</span>, <span class="num">8</span>});
+
+<span class="kw">for</span> (<span class="kw">auto</span>&amp; d : ds) {
+    cout &lt;&lt; d.toan + d.ly + d.hoa &lt;&lt; <span class="str">"\n"</span>;
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Truyền struct lớn: dùng <code>const T&amp;</code> (tránh copy)</li>
+<li>Trả về struct: dùng brace init <code>{val1, val2}</code></li>
+<li>Struct trong vector: <code>vector&lt;Struct&gt; v;</code> — rất phổ biến trong thi</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+struct Nguoi {
+    string ten;
+    int tuoi;
+};
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Vector struct, tìm người nhỏ tuổi nhất
+
+    return 0;
+}`
+};
+
+// --- Bài 9.3: Pair ---
+LESSONS["9.3"] = {
+  title: "Bài 9.3 — Pair",
+  objectives: [
+    "Hiểu pair là gì",
+    "Biết cách dùng pair để trả về 2 giá trị",
+    "Ứng dụng pair trong bài toán"
+  ],
+  content: `
+<h1>Pair</h1>
+
+<h2>1. Pair là gì?</h2>
+<p><strong>pair</strong> là struct có sẵn trong STL, lưu <strong>2 giá trị</strong> cùng kiểu hoặc khác kiểu.</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `#include &lt;utility&gt;
+
+<span class="kw">pair</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; p = {<span class="num">3</span>, <span class="num">7</span>};
+cout &lt;&lt; p.first &lt;&lt; <span class="str">" "</span> &lt;&lt; p.second;  <span class="cmt">// 3 7</span>
+
+<span class="cmt">// pair khác kiểu</span>
+<span class="kw">pair</span>&lt;<span class="kw">int</span>, <span class="kw">string</span>&gt; q = {<span class="num">1</span>, <span class="str">"Bao"</span>};`)}
+
+<h2>3. So sánh pair</h2>
+${code('cpp', `<span class="kw">pair</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; a = {<span class="num">1</span>, <span class="num">5</span>};
+<span class="kw">pair</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; b = {<span class="num">1</span>, <span class="num">3</span>};
+
+<span class="kw">if</span> (a &gt; b) cout &lt;&lt; <span class="str">"a lon hon"</span>;  <span class="cmt">// true: first bằng, second a&gt;b</span>`)}
+
+<h2>4. Trả về nhiều giá trị từ hàm</h2>
+${code('cpp', `<span class="kw">pair</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; <span class="fn">doi_trao</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> {a + b, a * b};  <span class="cmt">// [0] = tổng, [1] = tích</span>
+}
+
+<span class="kw">auto</span> [tong, tich] = doi_trao(<span class="num">3</span>, <span class="num">5</span>);  <span class="cmt">// C++17 structured binding</span>
+cout &lt;&lt; tong &lt;&lt; <span class="str">" "</span> &lt;&lt; tich;  <span class="cmt">// 8 15</span>`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li><code>pair&lt;int,int&gt;</code> — dùng khi cần trả về 2 giá trị</li>
+<li>So sánh: first trước, nếu bằng thì so second</li>
+<li>C++17: <code>auto [a, b] = p;</code> — rất gọn</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <utility>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Dùng pair để lưu (x, y) và so sánh
+
+    return 0;
+}`
+};
+
+// --- Bài 9.4: Sort struct ---
+LESSONS["9.4"] = {
+  title: "Bài 9.4 — Sort struct",
+  objectives: [
+    "Biết cách sort vector struct theo trường",
+    "Viết comparator cho struct",
+    "Ứng dụng trong bài toán"
+  ],
+  content: `
+<h1>Sort struct</h1>
+
+<h2>1. Sort vector struct theo 1 trường</h2>
+${code('cpp', `<span class="kw">struct</span> <span class="fn">HocSinh</span> { <span class="kw">string</span> ten; <span class="kw">int</span> diem; };
+<span class="kw">vector</span>&lt;HocSinh&gt; v = {{<span class="str">"A"</span>, <span class="num">5</span>}, {<span class="str">"B"</span>, <span class="num">9</span>}, {<span class="str">"C"</span>, <span class="num">7</span>}};
+
+<span class="cmt">// Sort giảm dần theo điểm</span>
+<span class="kw">sort</span>(v.begin(), v.end(), [](const HocSinh&amp; a, const HocSinh&amp; b) {
+    <span class="kw">return</span> a.diem &gt; b.diem;  <span class="cmt">// giảm dần</span>
+});`)}
+
+<h2>2. Sort theo nhiều trường</h2>
+${code('cpp', `<span class="kw">struct</span> <span class="fn">Diem</span> { <span class="kw">int</span> toan, ly, hoa; };
+
+<span class="kw">sort</span>(v.begin(), v.end(), [](const Diem&amp; a, const Diem&amp; b) {
+    <span class="kw">if</span> (a.toan != b.toan) <span class="kw">return</span> a.toan &gt; b.toan;  <span class="cmt">// toan giảm</span>
+    <span class="kw">if</span> (a.ly != b.ly) <span class="kw">return</span> a.ly &gt; b.ly;             <span class="cmt">// ly giảm</span>
+    <span class="kw">return</span> a.hoa &gt; b.hoa;                               <span class="cmt">// hoa giảm</span>
+});`)}
+
+<h2>3. Dùng operator&lt; để sort mặc định</h2>
+${code('cpp', `<span class="kw">struct</span> <span class="fn">Diem</span> {
+    <span class="kw">int</span> diem;
+    <span class="kw">bool</span> <span class="fn">operator</span>&lt;(<span class="kw">const</span> Diem&amp; o) <span class="kw">const</span> {
+        <span class="kw">return</span> diem &lt; o.diem;
+    }
+};
+<span class="cmt">// sort(v.begin(), v.end()) — dùng operator&lt; mặc định</span>`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Comparator lambda: <code>[a, b] { return a.x &gt; b.x; }</code></li>
+<li>Sort nhiều trường: so sánh lần lượt, mỗi trường 1 if</li>
+<li>Dùng <code>operator&lt;</code> khi muốn sort mặc định (giảm dần: đổi &lt; thành &gt;)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct HocSinh {
+    string ten;
+    int diem;
+};
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Sort vector HocSinh theo điểm giảm dần
+
+    return 0;
+}`
+};
+
+// --- Bài 9.5: Tổng kết chương 9 ---
+LESSONS["9.5"] = {
+  title: "Bài 9.5 — Tổng kết chương 9",
+  objectives: [
+    "Ôn tập struct &amp; pair",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 9</h1>
+
+<h2>Bảng tóm tắt</h2>
+<table>
+<tr><th>Khái niệm</th><th>Cú pháp</th><th>Dùng khi nào</th></tr>
+<tr><td>Struct</td><td><code>struct T { int x; string s; };</code></td><td>Nhóm dữ liệu</td></tr>
+<tr><td>Mảng struct</td><td><code>T a[5];</code></td><td>Danh sách cùng kiểu</td></tr>
+<tr><td>Vector struct</td><td><code>vector&lt;T&gt; v;</code></td><td>Danh sách động</td></tr>
+<tr><td>Pair</td><td><code>pair&lt;int,int&gt; p = {3,7};</code></td><td>2 giá trị</td></tr>
+<tr><td>Sort struct</td><td><code>sort(v, [](a,b){return a.x&gt;b.x;})</code></td><td>Xếp thứ tự</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Nhập n học sinh (tên, điểm), sort giảm dần theo điểm</li>
+<li>Dùng pair để lưu (x, y) và tính khoảng cách</li>
+<li>Struct 2D: <code>{int x, y}</code> — sort theo x rồi y</li>
+<li>Vector pair, tìm pair có tổng lớn nhất</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 9. Sang chương 10, chúng ta sẽ học về <strong>STL: vector, deque, stack, queue</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài tập tổng hợp struct & pair
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 10: STL - vector, deque, stack, queue (6 bài)
+// ============================================================
+
+// --- Bài 10.1: vector ---
+LESSONS["10.1"] = {
+  title: "Bài 10.1 — vector",
+  objectives: [
+    "Hiểu vector là gì và khi nào dùng thay mảng",
+    "Biết cách khai báo, thêm/xóa phần tử",
+    "Ứng dụng vector trong bài toán"
+  ],
+  content: `
+<h1>vector</h1>
+
+<h2>1. vector là gì?</h2>
+<p><strong>vector</strong> là mảng động — size thay đổi được, tự quản lý bộ nhớ. Dùng <code>#include &lt;vector&gt;</code>.</p>
+
+<h2>2. Khai báo &amp; khởi tạo</h2>
+${code('cpp', `<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; v;                  <span class="cmt">// vector rỗng</span>
+<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; w(<span class="num">5</span>, <span class="num">0</span>);       <span class="cmt">// 5 phần tử, giá trị 0</span>
+<span class="kw">vector</span>&lt;<span class="kw">string</span>&gt; s = {<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>};`)}
+
+<h2>3. Thêm &amp; xóa phần tử</h2>
+${code('cpp', `v.push_back(<span class="num">1</span>);    <span class="cmt">// thêm vào cuối (O(1) amortized)</span>
+v.pop_back();       <span class="cmt">// xóa cuối (O(1))</span>
+v.insert(v.begin() + <span class="num">1</span>, <span class="num">99</span>);  <span class="cmt">// chèn vào giữa (O(n))</span>
+v.erase(v.begin() + <span class="num">1</span>);       <span class="cmt">// xóa vị trí 1 (O(n))</span>`)}
+
+<h2>4. Truy cập &amp; size</h2>
+${code('cpp', `v[<span class="num">0</span>];              <span class="cmt">// truy cập như mảng</span>
+v.at(<span class="num">0</span>);           <span class="cmt">// có kiểm tra bounds (an toàn hơn)</span>
+v.size();          <span class="cmt">// số phần tử</span>
+v.empty();         <span class="cmt">// rỗng không?</span>`)}
+
+<div class="callout good">
+<b>Mẹo trong thi</b>
+<ul>
+<li>Dùng <code>vector&lt;int&gt;</code> thay <code>int a[100000]</code> — an toàn hơn</li>
+<li><code>push_back</code> O(1) amortized — nhanh</li>
+<li>Độ phức tạp: truy cập O(1), chèn/xóa giữa O(n)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Vector int, push_back, in ra
+
+    return 0;
+}`
+};
+
+// --- Bài 10.2: deque ---
+LESSONS["10.2"] = {
+  title: "Bài 10.2 — deque",
+  objectives: [
+    "Hiểu deque khác vector thế nào",
+    "Biết cách thêm/xóa cả hai đầu",
+    "Ứng dụng deque trong bài toán"
+  ],
+  content: `
+<h1>deque</h1>
+
+<h2>1. deque là gì?</h2>
+<p><strong>deque</strong> (double-ended queue) cho phép thêm/xóa <strong>cả đầu và cuối</strong> đều O(1). Vector chỉ có cuối O(1).</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `#include &lt;deque&gt;
+<span class="kw">deque</span>&lt;<span class="kw">int</span>&gt; d;
+
+d.push_back(<span class="num">3</span>);   <span class="cmt">// thêm cuối O(1)</span>
+d.push_front(<span class="num">1</span>);  <span class="cmt">// thêm đầu O(1)</span>
+d.pop_back();      <span class="cmt">// xóa cuối O(1)</span>
+d.pop_front();     <span class="cmt">// xóa đầu O(1)</span>`)}
+
+<h2>3. So sánh vector vs deque</h2>
+<table>
+<tr><th>vector</th><th>deque</th></tr>
+<tr><td>Truy cập index O(1)</td><td>Truy cập index O(1)</td></tr>
+<tr><td>Thêm/xóa cuối O(1)</td><td>Thêm/xóa cả đầu &amp; cuối O(1)</td></tr>
+<tr><td>Liên tục bộ nhớ</td><td>Khối nhỏ, có thể không liên tục</td></tr>
+<tr><td>Nhẹ hơn (memory)</td><td>Nặng hơn (memory)</td></tr>
+</table>
+
+<h2>4. Ứng dụng</h2>
+<ul>
+<li>Cần thêm/xóa cả hai đầu → deque</li>
+<li>Cần chỉ cuối → vector (nhanh hơn, tiết kiệm memory)</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo</b>
+Trong thi, đa số dùng <code>vector</code>. Dùng <code>deque</code> khi bài yêu cầu thêm/xóa cả hai đầu.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <deque>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    deque<int> d;
+    d.push_back(1);
+    d.push_front(0);
+    d.push_back(2);
+    for (int x : d) cout << x << " ";
+
+    return 0;
+}`
+};
+
+// --- Bài 10.3: stack ---
+LESSONS["10.3"] = {
+  title: "Bài 10.3 — stack",
+  objectives: [
+    "Hiểu stack là gì (LIFO)",
+    "Biết cách dùng push/pop/top",
+    "Ứng dụng stack trong bài toán"
+  ],
+  content: `
+<h1>stack</h1>
+
+<h2>1. stack là gì?</h2>
+<p><strong>stack</strong> (ngăn xếp) — nguyên tắc <strong>LIFO</strong> (Last In, First Out). Chỉ thêm/xóa ở đầu (top).</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `#include &lt;stack&gt;
+<span class="kw">stack</span>&lt;<span class="kw">int</span>&gt; st;
+
+st.push(<span class="num">1</span>);   <span class="cmt">// thêm vào top</span>
+st.push(<span class="num">2</span>);
+st.push(<span class="num">3</span>);   <span class="cmt">// top = 3</span>
+
+<span class="kw">int</span> t = st.top();  <span class="cmt">// xem top (không xóa) → 3</span>
+st.pop();            <span class="cmt">// xóa top → top = 2</span>
+st.empty();          <span class="cmt">// rỗng không?</span>`)}
+
+<h2>3. Ứng dụng thực tế</h2>
+<ul>
+<li>Ngăn xếp gọi hàm (function call stack)</li>
+<li>Undo/Redo (editor)</li>
+<li>Kiểm tra ngoặc: <code>([)]</code> — stack</li>
+<li>Depth-first search (DFS) không đệ quy</li>
+</ul>
+
+<h2>4. Ví dụ: kiểm tra ngoặc</h2>
+${code('cpp', `<span class="kw">bool</span> <span class="fn">check</span>(<span class="kw">string</span> s) {
+    <span class="kw">stack</span>&lt;<span class="kw">char</span>&gt; st;
+    <span class="kw">for</span> (<span class="kw">char</span> c : s) {
+        <span class="kw">if</span> (c == <span class="str">'('</span> || c == <span class="str">'['</span>) st.push(c);
+        <span class="kw">else</span> {
+            <span class="kw">if</span> (st.empty()) <span class="kw">return</span> <span class="kw">false</span>;
+            <span class="kw">char</span> top = st.top(); st.pop();
+            <span class="kw">if</span> ((c == <span class="str">')'</span> &amp;&amp; top != <span class="str">'('</span>) ||
+                (c == <span class="str">']'</span> &amp;&amp; top != <span class="str">'['</span>)) <span class="kw">return</span> <span class="kw">false</span>;
+        }
+    }
+    <span class="kw">return</span> st.empty();
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+Stack rất mạnh trong: kiểm tra ngoặc, DFS, biểu thức postfix, monotonic stack.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <stack>
+#include <string>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    string s;
+    cin >> s;
+    // Kiểm tra ngoặc bằng stack
+
+    return 0;
+}`
+};
+
+// --- Bài 10.4: queue ---
+LESSONS["10.4"] = {
+  title: "Bài 10.4 — queue",
+  objectives: [
+    "Hiểu queue là gì (FIFO)",
+    "Biết cách dùng push/pop/front",
+    "Ứng dụng queue trong bài toán"
+  ],
+  content: `
+<h1>queue</h1>
+
+<h2>1. queue là gì?</h2>
+<p><strong>queue</strong> (hàng đợi) — nguyên tắc <strong>FIFO</strong> (First In, First Out). Thêm cuối, xóa đầu.</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `#include &lt;queue&gt;
+<span class="kw">queue</span>&lt;<span class="kw">int</span>&gt; q;
+
+q.push(<span class="num">1</span>);  <span class="cmt">// thêm vào cuối</span>
+q.push(<span class="num">2</span>);
+q.push(<span class="num">3</span>);  <span class="cmt">// hàng đợi: [1, 2, 3]</span>
+
+<span class="kw">int</span> f = q.front();  <span class="cmt">// xem đầu (không xóa) → 1</span>
+q.pop();              <span class="cmt">// xóa đầu → hàng đợi: [2, 3]</span>
+q.back();             <span class="cmt">// xem cuối → 3</span>`)}
+
+<h2>3. Ứng dụng thực tế</h2>
+<ul>
+<li>Breadth-first search (BFS) — rất quan trọng</li>
+<li>Hàng đợi in máy, hàng đợi mạng</li>
+<li>Bài toán hàng đợi (waiting line)</li>
+</ul>
+
+<h2>4. Ví dụ: BFS đơn giản</h2>
+${code('cpp', `#include &lt;queue&gt;
+<span class="kw">void</span> <span class="fn">bfs</span>(<span class="kw">int</span> u, <span class="kw">int</span> n, <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; adj) {
+    <span class="kw">queue</span>&lt;<span class="kw">int</span>&gt; q;
+    q.push(u);
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">int</span> v = q.front(); q.pop();
+        cout &lt;&lt; v &lt;&lt; <span class="str">" "</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> to : adj[v]) {
+            q.push(to);
+        }
+    }
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+Queue là công cụ chính của BFS. Khi nào bài yêu cầu "đi từ A đến B ngắn nhất" → dùng queue.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <queue>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    queue<int> q;
+    q.push(1);
+    q.push(2);
+    q.push(3);
+    while (!q.empty()) {
+        cout << q.front() << " ";
+        q.pop();
+    }
+
+    return 0;
+}`
+};
+
+// --- Bài 10.5: priority_queue ---
+LESSONS["10.5"] = {
+  title: "Bài 10.5 — priority_queue",
+  objectives: [
+    "Hiểu priority_queue là gì (heap)",
+    "Biết cách tạo priority_queue tăng/giảm",
+    "Ứng dụng priority_queue trong bài toán"
+  ],
+  content: `
+<h1>priority_queue</h1>
+
+<h2>1. priority_queue là gì?</h2>
+<p><strong>priority_queue</strong> là hàng đợi ưu tiên, thực hiện bằng <strong>heap</strong>. Phần tử "lớn nhất" luôn ở top. Thêm/xóa O(log n).</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `#include &lt;queue&gt;  <span class="cmt">// priority_queue có trong &lt;queue&gt;</span>
+<span class="kw">priority_queue</span>&lt;<span class="kw">int</span>&gt; pq;  <span class="cmt">// Max-heap (mặc định)</span>
+
+pq.push(<span class="num">3</span>);
+pq.push(<span class="num">1</span>);
+pq.push(<span class="num">5</span>);
+cout &lt;&lt; pq.top();  <span class="cmt">// 5 (lớn nhất)</span>
+pq.pop();           <span class="cmt">// xóa 5</span>`)}
+
+<h2>3. Min-heap (ngược lại)</h2>
+${code('cpp', `<span class="cmt">// Min-heap: phần tử nhỏ nhất ở top</span>
+<span class="kw">priority_queue</span>&lt;<span class="kw">int</span>, <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;, <span class="kw">greater</span>&lt;<span class="kw">int</span>&gt;&gt; minheap;
+
+minheap.push(<span class="num">3</span>);
+minheap.push(<span class="num">1</span>);
+minheap.push(<span class="num">5</span>);
+cout &lt;&lt; minheap.top();  <span class="cmt">// 1 (nhỏ nhất)</span>`)}
+
+<h2>4. priority_queue với struct/pair</h2>
+${code('cpp', `<span class="cmt">// Max-heap pair: so thứ tự (first, second)</span>
+<span class="kw">priority_queue</span>&lt;<span class="kw">pair</span>&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; pq;
+pq.push({<span class="num">5</span>, <span class="num">2</span>});
+pq.push({<span class="num">3</span>, <span class="num">9</span>});
+cout &lt;&lt; pq.top().first;  <span class="cmt">// 5 (first lớn nhất)</span>`)}
+
+<div class="callout good">
+<b>Mẹo trong thi</b>
+<ul>
+<li><code>priority_queue&lt;int&gt;</code> — max-heap (mặc định)</li>
+<li>Min-heap: <code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code></li>
+<li>Dùng cho: Dijkstra, chọn n phần tử nhỏ nhất, bài toán "gộp file", v.v.</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <queue>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    priority_queue<int> pq;
+    pq.push(3);
+    pq.push(1);
+    pq.push(5);
+    while (!pq.empty()) {
+        cout << pq.top() << " ";
+        pq.pop();
+    }
+
+    return 0;
+}`
+};
+
+// --- Bài 10.6: Tổng kết chương 10 ---
+LESSONS["10.6"] = {
+  title: "Bài 10.6 — Tổng kết chương 10",
+  objectives: [
+    "Ôn tập vector, deque, stack, queue, priority_queue",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 10</h1>
+
+<h2>Bảng so sánh cấu trúc dữ liệu STL</h2>
+<table>
+<tr><th>CSDL</th><th>Thêm đầu</th><th>Xóa đầu</th><th>Thêm cuối</th><th>Xóa cuối</th><th>Truy cập</th></tr>
+<tr><td>vector</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>deque</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>stack</td><td>—</td><td>pop O(1)</td><td>—</td><td>push O(1)</td><td>top O(1)</td></tr>
+<tr><td>queue</td><td>pop O(1)</td><td>—</td><td>push O(1)</td><td>—</td><td>front O(1)</td></tr>
+<tr><td>prio_q</td><td>pop O(log n)</td><td>—</td><td>push O(log n)</td><td>—</td><td>top O(1)</td></tr>
+</table>
+
+<h2>Khi nào dùng cái gì?</h2>
+<ul>
+<li><strong>vector</strong>: danh sách, mảng động — dùng nhiều nhất</li>
+<li><strong>deque</strong>: thêm/xóa cả hai đầu</li>
+<li><strong>stack</strong>: LIFO — kiểm tra ngoặc, DFS</li>
+<li><strong>queue</strong>: FIFO — BFS</li>
+<li><strong>priority_queue</strong>: cần lấy lớn/nhỏ nhất — Dijkstra, gộp file</li>
+</ul>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Nhập n số, dùng vector + sort, in số lớn nhất</li>
+<li>Dùng stack kiểm tra ngoặc cân bằng</li>
+<li>Dùng queue duyệt đồ thị (BFS đơn giản)</li>
+<li>Dùng priority_queue chọn 3 số nhỏ nhất trong mảng</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 10. Sang chương 11, chúng ta sẽ học về <strong>STL: set, map, priority_queue</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài tập tổng hợp STL
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 11: STL - set, map, unordered (6 bài)
+// ============================================================
+
+// --- Bài 11.1: set ---
+LESSONS["11.1"] = {
+  title: "Bài 11.1 — set",
+  objectives: [
+    "Hiểu set là gì (tập hợp, không lặp)",
+    "Biết cách thêm/xóa/tìm phần tử trong set",
+    "Ứng dụng set trong bài toán đếm khác nhau"
+  ],
+  content: `
+<h1>set</h1>
+
+<h2>1. set là gì?</h2>
+<p><strong>set</strong> là tập hợp các phần tử <strong>không lặp</strong>, <strong>sắp xếp tăng dần</strong>. Mỗi giá trị chỉ có một bản. O(log n) cho mọi thao tác.</p>
+
+<h2>2. Cú pháp</h2>
+${code('cpp', `#include &lt;set&gt;
+<span class="kw">set</span>&lt;<span class="kw">int</span>&gt; s;
+
+s.insert(<span class="num">3</span>);
+s.insert(<span class="num">1</span>);
+s.insert(<span class="num">5</span>);
+s.insert(<span class="num">3</span>);  <span class="cmt">// không thêm (đã có)</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> x : s) cout &lt;&lt; x &lt;&lt; <span class="str">" "</span>;
+<span class="cmt">// 1 3 5 (tự sắp xếp)</span>`)}
+
+<h2>3. Các thao tác</h2>
+${code('cpp', `s.find(<span class="num">3</span>);        <span class="cmt">// tìm, trả iterator (O(log n))</span>
+s.count(<span class="num">3</span>);       <span class="cmt">// 0 hoặc 1 (O(log n))</span>
+s.erase(<span class="num">3</span>);       <span class="cmt">// xóa (O(log n))</span>
+s.size();         <span class="cmt">// số phần tử</span>`)}
+
+<h2>4. Ứng dụng: đếm số phần tử khác nhau</h2>
+${code('cpp', `<span class="kw">int</span> a[] = {<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>, <span class="num">9</span>};
+<span class="kw">set</span>&lt;<span class="kw">int</span>&gt; s(a, a + <span class="num">6</span>);  <span class="cmt">// tạo set từ mảng</span>
+cout &lt;&lt; s.size();  <span class="cmt">// 4 (3,1,4,5,9 → khác nhau: 1,3,4,5,9 = 5)</span>
+<span class="cmt">// Thực ra: 1,3,4,5,9 = 5 phần tử khác nhau</span>`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Set tự sắp xếp → duyệt set là duyệt tăng dần</li>
+<li><code>set&lt;int&gt; s;</code> — dùng cho đếm khác nhau, kiểm tra tồn tại</li>
+<li><code>multiset</code> — cho phép phần tử lặp (sẽ học ở 11.2)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <set>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    set<int> s;
+    // Thêm và duyệt set
+
+    return 0;
+}`
+};
+
+// --- Bài 11.2: multiset & map ---
+LESSONS["11.2"] = {
+  title: "Bài 11.2 — multiset &amp; map",
+  objectives: [
+    "Hiểu multiset khác set thế nào",
+    "Hiểu map là gì (key-value)",
+    "Ứng dụng map trong bài toán"
+  ],
+  content: `
+<h1>multiset &amp; map</h1>
+
+<h2>1. multiset</h2>
+<p><strong>multiset</strong> giống set nhưng cho phép <strong>phần tử lặp</strong>. Dùng khi cần đếm tần suất.</p>
+${code('cpp', `#include &lt;set&gt;
+<span class="kw">multiset</span>&lt;<span class="kw">int</span>&gt; ms;
+
+ms.insert(<span class="num">3</span>);
+ms.insert(<span class="num">3</span>);  <span class="cmt">// thêm được (khác set)</span>
+ms.insert(<span class="num">3</span>);
+
+cout &lt;&lt; ms.size();  <span class="cmt">// 3</span>
+ms.erase(ms.find(<span class="num">3</span>));  <span class="cmt">// xóa MỘT bản 3</span>`)}
+
+<h2>2. map (key-value)</h2>
+<p><strong>map</strong> là bảng tra, lưu cặp (key, value). Key tự sắp xếp, không lặp.</p>
+${code('cpp', `#include &lt;map&gt;
+<span class="kw">map</span>&lt;<span class="kw">string</span>, <span class="kw">int</span>&gt; m;
+
+m[<span class="str">"Bao"</span>] = <span class="num">95</span>;
+m[<span class="str">"Lan"</span>] = <span class="num">88</span>;
+m[<span class="str">"Bao"</span>]++;  <span class="cmt">// m["Bao"] = 96</span>
+
+<span class="kw">for</span> (<span class="kw">auto</span>&amp; p : m) {
+    cout &lt;&lt; p.first &lt;&lt; <span class="str">": "</span> &lt;&lt; p.second &lt;&lt; <span class="str">"\n"</span>;
+}
+<span class="cmt">// Bao: 96</span>
+<span class="cmt">// Lan: 88</span>
+<span class="cmt">// (tự sắp theo key)</span>`)}
+
+<h2>3. Ứng dụng map: đếm tần suất từ</h2>
+${code('cpp', `<span class="kw">map</span>&lt;<span class="kw">string</span>, <span class="kw">int</span>&gt; freq;
+<span class="kw">string</span> s;
+<span class="kw">while</span> (cin &gt;&gt; s) {
+    freq[s]++;  <span class="cmt">// tự thêm nếu chưa có, +1 nếu có</span>
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Set: đếm phần tử khác nhau</li>
+<li>multiset: đếm tần suất (nhưng không cần value)</li>
+<li>map: bảng tra (key → value), đếm tần suất từ</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <map>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Map để đếm tần suất
+
+    return 0;
+}`
+};
+
+// --- Bài 11.3: unordered_set & unordered_map ---
+LESSONS["11.3"] = {
+  title: "Bài 11.3 — unordered_set &amp; unordered_map",
+  objectives: [
+    "Hiểu unordered khác set/map thế nào",
+    "Biết khi nào dùng unordered (nhanh hơn)",
+    "Ứng dụng unordered trong bài toán"
+  ],
+  content: `
+<h1>unordered_set &amp; unordered_map</h1>
+
+<h2>1. unordered là gì?</h2>
+<p><strong>unordered</strong> dùng <strong>hash table</strong> thay vì cây cân bằng. Trung bình O(1) cho mọi thao tác, nhưng <strong>không sắp xếp</strong>.</p>
+
+<h2>2. So sánh</h2>
+<table>
+<tr><th>set/map</th><th>unordered_set/unordered_map</th></tr>
+<tr><td>Cây cân bằng (AVL/Red-Black)</td><td>Hash table</td></tr>
+<tr><td>O(log n)</td><td>O(1) trung bình</td></tr>
+<tr><td>Tự sắp xếp</td><td>Không sắp xếp</td></tr>
+<tr><td>Ít memory hơn</td><td>Nhiều memory hơn</td></tr>
+</table>
+
+<h2>3. Cú pháp</h2>
+${code('cpp', `#include &lt;unordered_set&gt;
+#include &lt;unordered_map&gt;
+
+<span class="kw">unordered_set</span>&lt;<span class="kw">int</span>&gt; us;
+us.insert(<span class="num">3</span>);
+us.find(<span class="num">3</span>);  <span class="cmt">// O(1) trung bình</span>
+
+<span class="kw">unordered_map</span>&lt;<span class="kw">int</span>, <span class="kw">string</span>&gt; um;
+um[<span class="num">1</span>] = <span class="str">"one"</span>;
+um[<span class="num">2</span>] = <span class="str">"two"</span>;`)}
+
+<h2>4. Khi nào dùng unordered?</h2>
+<ul>
+<li>Cần <strong>tốc độ</strong> hơn thứ tự → unordered (O(1) vs O(log n))</li>
+<li>Cần <strong>thứ tự</strong> → set/map (O(log n) nhưng duyệt theo thứ tự)</li>
+<li>Trong thi: unordered_map nhanh hơn map khi n lớn</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Dùng <code>unordered_map</code> khi n &gt; 10^5 và cần speed</li>
+<li>Không cần duyệt theo thứ tự → dùng unordered</li>
+<li>Cần duyệt theo thứ tự → dùng set/map</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <unordered_map>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    unordered_map<int, int> m;
+    m[1] = 10;
+    m[2] = 20;
+    for (auto&amp; p : m) cout << p.first << ":" << p.second << endl;
+
+    return 0;
+}`
+};
+
+// --- Bài 11.4: Tổng hợp STL ---
+LESSONS["11.4"] = {
+  title: "Bài 11.4 — Tổng hợp STL",
+  objectives: [
+    "Chọn đúng cấu trúc dữ liệu STL cho bài toán",
+    "Biết độ phức tạp của mỗi CSDL",
+    "Ứng dụng tổng hợp trong bài toán"
+  ],
+  content: `
+<h1>Tổng hợp STL</h1>
+
+<h2>1. Bảng chọn CSDL</h2>
+<table>
+<tr><th>Bài toán</th><th>CSDL phù hợp</th></tr>
+<tr><td>Danh sách, mảng động</td><td><code>vector</code></td></tr>
+<tr><td>Thêm/xóa cả hai đầu</td><td><code>deque</code></td></tr>
+<tr><td>LIFO (ngăn xếp)</td><td><code>stack</code></td></tr>
+<tr><td>FIFO (hàng đợi)</td><td><code>queue</code></td></tr>
+<tr><td>Lấy lớn/nhỏ nhất</td><td><code>priority_queue</code></td></tr>
+<tr><td>Đếm phần tử khác nhau</td><td><code>set</code> / <code>unordered_set</code></td></tr>
+<tr><td>Đếm tần suất</td><td><code>map</code> / <code>unordered_map</code></td></tr>
+<tr><td>Kiểm tra tồn tại (nhanh)</td><td><code>unordered_set</code> / <code>unordered_map</code></td></tr>
+</table>
+
+<h2>2. Độ phức tạp</h2>
+<table>
+<tr><th>CSDL</th><th>Thêm/Xóa</th><th>Tìm kiếm</th><th>Duyệt</th></tr>
+<tr><td>vector</td><td>O(1) cuối, O(n) giữa</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>set/map</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+<tr><td>unordered_set/map</td><td>O(1) tb</td><td>O(1) tb</td><td>O(n)</td></tr>
+<tr><td>priority_queue</td><td>O(log n)</td><td>top O(1)</td><td>O(n)</td></tr>
+</table>
+
+<h2>3. Ví dụ tổng hợp</h2>
+${code('cpp', `<span class="cmt">// Đếm số cặp (i, j) có a[i] + a[j] = target</span>
+<span class="kw">int</span> <span class="fn">countPairs</span>(<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> target) {
+    <span class="kw">unordered_map</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; cnt;  <span class="cmt">// giá trị → tần suất</span>
+    <span class="kw">int</span> ans = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> x : a) {
+        ans += cnt[target - x];  <span class="cmt">// số phần tử cần thêm</span>
+        cnt[x]++;                 <span class="cmt">// thêm x vào</span>
+    }
+    <span class="kw">return</span> ans;
+}`)}
+
+<div class="callout good">
+<b>Nguyên tắc chọn CSDL</b>
+<ul>
+<li>Nhiều thao tác thêm/xóa + duyệt → vector</li>
+<li>Cần kiểm tra tồn tại nhanh → set / unordered_set</li>
+<li>Cần mapping key → value → map / unordered_map</li>
+<li>Cần lớn nhất/nhỏ nhất → priority_queue</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <unordered_map>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài toán: đếm cặp có tổng bằng target
+
+    return 0;
+}`
+};
+
+// --- Bài 11.5: Bài tập STL ---
+LESSONS["11.5"] = {
+  title: "Bài 11.5 — Bài tập STL",
+  objectives: [
+    "Luyện tập các cấu trúc dữ liệu STL",
+    "Giải bài toán bằng STL hợp lý"
+  ],
+  content: `
+<h1>Bài tập STL</h1>
+
+<h2>1. Bài tập 1: Xóa phần tử trùng lặp</h2>
+${code('cpp', `<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; <span class="fn">unique</span>(<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; v) {
+    <span class="kw">set</span>&lt;<span class="kw">int</span>&gt; s;
+    <span class="kw">for</span> (<span class="kw">int</span> x : v) s.insert(x);
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; res(s.begin(), s.end());
+    <span class="kw">return</span> res;
+}`)}
+
+<h2>2. Bài tập 2: Top-K phần tử lớn nhất</h2>
+${code('cpp', `<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; <span class="fn">topK</span>(<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> k) {
+    <span class="kw">priority_queue</span>&lt;<span class="kw">int</span>&gt; pq;
+    <span class="kw">for</span> (<span class="kw">int</span> x : a) pq.push(x);
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; res;
+    <span class="kw">while</span> (k-- &gt; <span class="num">0</span>) { res.push_back(pq.top()); pq.pop(); }
+    <span class="kw">return</span> res;
+}`)}
+
+<h2>3. Bài tập 3: Đếm từ xuất hiện nhiều nhất</h2>
+${code('cpp', `<span class="kw">string</span> <span class="fn">mostFreq</span>(<span class="kw">string</span> s) {
+    <span class="kw">map</span>&lt;<span class="kw">string</span>, <span class="kw">int</span>&gt; freq;
+    istringstream iss(s);
+    <span class="kw">string</span> word;
+    <span class="kw">while</span> (iss &gt;&gt; word) freq[word]++;
+
+    <span class="kw">string</span> best; <span class="kw">int</span> maxCnt = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="kw">auto</span>&amp; p : freq) {
+        <span class="kw">if</span> (p.second &gt; maxCnt) { maxCnt = p.second; best = p.first; }
+    }
+    <span class="kw">return</span> best;
+}`)}
+
+<div class="callout good">
+<b>Lưu ý</b>
+<ul>
+<li>Luôn include đúng header: <code>&lt;vector&gt;</code>, <code>&lt;set&gt;</code>, <code>&lt;map&gt;</code>, <code>&lt;queue&gt;</code></li>
+<li>Hoặc dùng <code>&lt;bits/stdc++.h&gt;</code> (GCC, dùng trong thi)</li>
+<li>unordered_map/set: không bảo đảm thứ tự khi duyệt</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <set>
+#include <queue>
+#include <map>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Giải bài tập STL
+
+    return 0;
+}`
+};
+
+// --- Bài 11.6: Tổng kết chương 11 ---
+LESSONS["11.6"] = {
+  title: "Bài 11.6 — Tổng kết chương 11",
+  objectives: [
+    "Ôn tập STL: set, map, unordered",
+    "Làm bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 11</h1>
+
+<h2>Bảng tóm tắt</h2>
+<table>
+<tr><th>CSDL</th><th>Đặc điểm</th><th>Độ phức tạp</th></tr>
+<tr><td>set</td><td>Tập hợp, không lặp, sắp xếp</td><td>O(log n)</td></tr>
+<tr><td>multiset</td><td>Tập hợp, cho phép lặp</td><td>O(log n)</td></tr>
+<tr><td>map</td><td>Key-value, sắp xếp theo key</td><td>O(log n)</td></tr>
+<tr><td>unordered_set</td><td>Hash, không sắp xếp</td><td>O(1) tb</td></tr>
+<tr><td>unordered_map</td><td>Hash key-value</td><td>O(1) tb</td></tr>
+</table>
+
+<h2>Bài tập tổng hợp</h2>
+<ol>
+<li>Đếm số phần tử khác nhau trong mảng (set)</li>
+<li>Đếm tần suất từ trong câu (map)</li>
+<li>Tìm phần tử xuất hiện nhiều nhất (map)</li>
+<li>Xác định số cặp có tổng bằng target (unordered_map)</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 11. Sang chương 12, chúng ta sẽ học về <strong>sắp xếp &amp; tìm kiếm</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <set>
+#include <map>
+#include <unordered_map>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài tập tổng hợp STL
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 12: Sắp xếp & Tìm kiếm (6 bài)
+// ============================================================
+
+// --- Bài 12.1: Sắp xếp nổi bọt (Bubble Sort) ---
+LESSONS["12.1"] = {
+  title: "Bài 12.1 — Sắp xếp nổi bọt (Bubble Sort)",
+  objectives: [
+    "Hiểu nguyên tắc sắp xếp",
+    "Viết Bubble Sort và hiểu độ phức tạp O(n^2)",
+    "Hiểu tại sao cần các thuật toán nhanh hơn"
+  ],
+  content: `
+<h1>Sắp xếp nổi bọt (Bubble Sort)</h1>
+
+<h2>1. Sắp xếp là gì?</h2>
+<p><strong>Sắp xếp</strong> là bài toán xếp các phần tử theo thứ tự (tăng/giảm). Mọi thuật toán sắp xếp đều dựa trên việc <strong>so sánh</strong> hai phần tử.</p>
+
+<h2>2. Nguyên tắc Bubble Sort</h2>
+<p>Quét từng cặp phần tử liền kề, nếu sai thứ tự thì <strong>đổi chỗ</strong>. Mỗi lượt đẩy phần tử lớn nhất "nổi" lên cuối (giống bọt khí).</p>
+
+${code('cpp', `<span class="kw">void</span> <span class="fn">bubbleSort</span>(<span class="kw">int</span> a[], <span class="kw">int</span> n) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n - <span class="num">1</span>; i++) {
+        <span class="kw">bool</span> doc = <span class="kw">true</span>;  <span class="cmt">// tối ưu: dừng sớm nếu đã trật tự</span>
+        <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; n - <span class="num">1</span> - i; j++) {
+            <span class="kw">if</span> (a[j] &gt; a[j + <span class="num">1</span>]) {
+                <span class="kw">swap</span>(a[j], a[j + <span class="num">1</span>]);
+                doc = <span class="kw">false</span>;
+            }
+        }
+        <span class="kw">if</span> (doc) <span class="kw">break</span>;  <span class="cmt">// không có swap nào → xong</span>
+    }
+}`)}
+
+<h2>3. Độ phức tạp</h2>
+<table>
+<tr><th>Trường hợp</th><th>Độ phức tạp</th></tr>
+<tr><td>Tệ nhất (ngược thứ tự)</td><td>O(n^2)</td></tr>
+<tr><td>Trung bình</td><td>O(n^2)</td></tr>
+<tr><td>Tốt nhất (đã sắp)</td><td>O(n) (có tối ưu dừng sớm)</td></tr>
+</table>
+
+<h2>4. Theo dõi từng bước</h2>
+${code('cpp', `<span class="cmt">// a = {5, 2, 9, 1}</span>
+<span class="cmt">// Lượt 1: 5 2 9 1 → 2 5 9 1 → 2 5 9 1 → 2 5 1 9</span>
+<span class="cmt">// 9 nổi lên cuối</span>
+<span class="cmt">// Lượt 2: 2 5 1 9 → 2 5 1 9 → 2 1 5 9</span>
+<span class="cmt">// Kết quả: 1 2 5 9</span>`)}
+
+<div class="callout bad">
+<b>Lưu ý</b>
+<ul>
+<li>Bubble Sort chỉ dùng để <strong>hiểu nguyên lý</strong> — n lớn sẽ TLE</li>
+<li>Trong thi: dùng <code>sort()</code> (O(n log n)) thay vì tự viết O(n^2)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết bubbleSort, so sánh với sort()
+
+    return 0;
+}`
+};
+
+// --- Bài 12.2: Selection Sort & Insertion Sort ---
+LESSONS["12.2"] = {
+  title: "Bài 12.2 — Selection Sort &amp; Insertion Sort",
+  objectives: [
+    "Viết Selection Sort (chọn phần tử nhỏ nhất)",
+    "Viết Insertion Sort (chèn như xếp bài)",
+    "So sánh 3 thuật toán O(n^2)"
+  ],
+  content: `
+<h1>Selection Sort &amp; Insertion Sort</h1>
+
+<h2>1. Selection Sort (sắp xếp chọn)</h2>
+<p>Mỗi lượt <strong>chọn phần tử nhỏ nhất</strong> từ phần chưa sắp, đổi vào vị trí cần. Số lần swap tối đa n-1.</p>
+${code('cpp', `<span class="kw">void</span> <span class="fn">selectionSort</span>(<span class="kw">int</span> a[], <span class="kw">int</span> n) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n - <span class="num">1</span>; i++) {
+        <span class="kw">int</span> minIdx = i;
+        <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="num">1</span>; j &lt; n; j++) {
+            <span class="kw">if</span> (a[j] &lt; a[minIdx]) minIdx = j;
+        }
+        <span class="kw">swap</span>(a[i], a[minIdx]);  <span class="cmt">// đặt phần tử nhỏ nhất về vị trí i</span>
+    }
+}`)}
+
+<h2>2. Insertion Sort (sắp xếp chèn)</h2>
+<p>Như <strong>xếp bài</strong>: lấy từng thẻ, chèn vào vị trí đúng trong phần đã sắp. Nhanh khi mảng gần sắp.</p>
+${code('cpp', `<span class="kw">void</span> <span class="fn">insertionSort</span>(<span class="kw">int</span> a[], <span class="kw">int</span> n) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; n; i++) {
+        <span class="kw">int</span> x = a[i], j = i - <span class="num">1</span>;
+        <span class="kw">while</span> (j &gt;= <span class="num">0</span> &amp;&amp; a[j] &gt; x) {
+            a[j + <span class="num">1</span>] = a[j];  <span class="cmt">// dịch phải</span>
+            j--;
+        }
+        a[j + <span class="num">1</span>] = x;  <span class="cmt">// chèn x vào vị trí đúng</span>
+    }
+}`)}
+
+<h2>3. So sánh 3 thuật toán O(n^2)</h2>
+<table>
+<tr><th></th><th>Bubble</th><th>Selection</th><th>Insertion</th></tr>
+<tr><td>Số swap</td><td>Nhiều (O(n^2))</td><td>Ít (O(n))</td><td>Trung bình</td></tr>
+<tr><td>Đã sắp sẵn</td><td>O(n) (có tối ưu)</td><td>O(n^2)</td><td><strong>O(n)</strong></td></tr>
+<tr><td>Ổn định (stable)</td><td>Có</td><td>Có</td><td>Có</td></tr>
+</table>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>n &lt; ~1000: Insertion Sort có thể nhanh hơn Quick Sort (cache-friendly)</li>
+<li>STL <code>sort()</code> dùng <strong>introsort</strong>: Quick + Heap + Insertion kết hợp</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết insertionSort và so sánh tốc độ với sort()
+
+    return 0;
+}`
+};
+
+// --- Bài 12.3: Quick Sort ---
+LESSONS["12.3"] = {
+  title: "Bài 12.3 — Quick Sort",
+  objectives: [
+    "Hiểu Quick Sort (chia trị và trị)",
+    "Viết partition và quickSort đệ quy",
+    "Biết điểm yếu: dữ liệu đã sắp → O(n^2)"
+  ],
+  content: `
+<h1>Quick Sort</h1>
+
+<h2>1. Nguyên tắc</h2>
+<p><strong>Quick Sort</strong> dùng kỹ thuật <strong>chia trị và trị</strong> (divide &amp; conquer):</p>
+<ol>
+<li>Chọn <strong>pivot</strong> (thường là phần tử cuối hoặc giữa)</li>
+<li><strong>Partition</strong>: chia mảng thành 2 phần — nhỏ hơn pivot | lớn hơn pivot</li>
+<li>Đệ quy sắp 2 phần con</li>
+</ol>
+
+<h2>2. Code</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">partition</span>(<span class="kw">int</span> a[], <span class="kw">int</span> l, <span class="kw">int</span> r) {
+    <span class="kw">int</span> pivot = a[r], i = l;  <span class="cmt">// pivot = phần tử cuối</span>
+    <span class="kw">for</span> (<span class="kw">int</span> j = l; j &lt; r; j++) {
+        <span class="kw">if</span> (a[j] &lt;= pivot) {
+            <span class="kw">swap</span>(a[i], a[j]);
+            i++;
+        }
+    }
+    <span class="kw">swap</span>(a[i], a[r]);  <span class="cmt">// đặt pivot về đúng chỗ</span>
+    <span class="kw">return</span> i;
+}
+
+<span class="kw">void</span> <span class="fn">quickSort</span>(<span class="kw">int</span> a[], <span class="kw">int</span> l, <span class="kw">int</span> r) {
+    <span class="kw">if</span> (l &gt;= r) <span class="kw">return</span>;
+    <span class="kw">int</span> p = partition(a, l, r);
+    quickSort(a, l, p - <span class="num">1</span>);
+    quickSort(a, p + <span class="num">1</span>, r);
+}`)}
+
+<h2>3. Độ phức tạp</h2>
+<table>
+<tr><th>Trường hợp</th><th>Độ phức tạp</th></tr>
+<tr><td>Trung bình / tốt nhất</td><td>O(n log n)</td></tr>
+<tr><td>Tệ nhất (pivot luôn cực đại/cực tiểu)</td><td>O(n^2)</td></tr>
+</table>
+
+<h2>4. Tránh trường hợp tệ nhất</h2>
+${code('cpp', `<span class="cmt">// Chọn pivot ngẫu nhiên → giảm xác suất O(n^2)</span>
+<span class="kw">void</span> <span class="fn">quickSort</span>(<span class="kw">int</span> a[], <span class="kw">int</span> l, <span class="kw">int</span> r) {
+    <span class="kw">if</span> (l &gt;= r) <span class="kw">return</span>;
+    <span class="kw">int</span> rnd = l + <span class="kw">int</span>(<span class="kw">rand</span>() % (r - l + <span class="num">1</span>));
+    <span class="kw">swap</span>(a[rnd], a[r]);  <span class="cmt">// đổi pivot ngẫu nhiên về cuối</span>
+    <span class="kw">int</span> p = partition(a, l, r);
+    quickSort(a, l, p - <span class="num">1</span>);
+    quickSort(a, p + <span class="num">1</span>, r);
+}`)}
+
+<div class="callout good">
+<b>Đặc điểm</b>
+<ul>
+<li><strong>Không ổn định</strong>: 2 phần tử bằng nhau có thể đổi thứ tự</li>
+<li>Sắp <strong>in-place</strong>: chỉ dùng O(log n) stack, không cần mảng phụ lớn</li>
+<li>Thực tế nhanh hơn Merge Sort nhờ cache-friendly</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+#include <cstdlib>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    srand(time(0));
+
+    // Viết quickSort với pivot ngẫu nhiên
+
+    return 0;
+}`
+};
+
+// --- Bài 12.4: Merge Sort ---
+LESSONS["12.4"] = {
+  title: "Bài 12.4 — Merge Sort",
+  objectives: [
+    "Hiểu Merge Sort (chia đôi, sắp, gộp)",
+    "Viết merge và mergeSort",
+    "Hiểu tại sao Merge Sort luôn O(n log n)"
+  ],
+  content: `
+<h1>Merge Sort</h1>
+
+<h2>1. Nguyên tắc</h2>
+<p><strong>Merge Sort</strong> chia mảng đôi, sắp mỗi nửa đệ quy, rồi <strong>merge</strong> (gộp) 2 nửa đã sắp thành 1 nửa sắp. Luôn O(n log n) — không phụ thuộc dữ liệu.</p>
+
+<h2>2. Code</h2>
+${code('cpp', `<span class="kw">int</span> tmp[<span class="num">200005</span>];
+
+<span class="kw">void</span> <span class="fn">merge</span>(<span class="kw">int</span> a[], <span class="kw">int</span> l, <span class="kw">int</span> m, <span class="kw">int</span> r) {
+    <span class="kw">int</span> i = l, j = m + <span class="num">1</span>, k = l;
+    <span class="kw">while</span> (i &lt;= m &amp;&amp; j &lt;= r) {
+        <span class="kw">if</span> (a[i] &lt;= a[j]) tmp[k++] = a[i++];
+        <span class="kw">else</span> tmp[k++] = a[j++];
+    }
+    <span class="kw">while</span> (i &lt;= m) tmp[k++] = a[i++];
+    <span class="kw">while</span> (j &lt;= r) tmp[k++] = a[j++];
+    <span class="kw">for</span> (<span class="kw">int</span> t = l; t &lt;= r; t++) a[t] = tmp[t];
+}
+
+<span class="kw">void</span> <span class="fn">mergeSort</span>(<span class="kw">int</span> a[], <span class="kw">int</span> l, <span class="kw">int</span> r) {
+    <span class="kw">if</span> (l &gt;= r) <span class="kw">return</span>;
+    <span class="kw">int</span> m = (l + r) / <span class="num">2</span>;
+    mergeSort(a, l, m);
+    mergeSort(a, m + <span class="num">1</span>, r);
+    merge(a, l, m, r);
+}`)}
+
+<h2>3. Độ phức tạp</h2>
+<table>
+<tr><th></th><th>Thời gian</th><th>Bộ nhớ</th></tr>
+<tr><td>Mọi trường hợp</td><td>O(n log n)</td><td>O(n) (mảng phụ)</td></tr>
+</table>
+
+<h2>4. Ứng dụng đặc biệt: đếm đảo (inversion)</h2>
+<p>Đếm số cặp (i, j) sao cho i &lt; j nhưng a[i] &gt; a[j] — làm trong quá trình merge, O(n log n).</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> inv = <span class="num">0</span>;
+<span class="cmt">// trong merge: mỗi lần a[j] &lt; a[i] (j ở nửa phải)</span>
+<span class="cmt">// → a[j] nhỏ hơn (i - i + 1) phần tử của nửa trái còn lại</span>
+<span class="cmt">// inv += (m - i + 1);</span>`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Đề yêu cầu "đếm số cặp đảo ngược" → Merge Sort đếm trong khi gộp</li>
+<li>Đề yêu cầu "sắp xếp ổn định" → Merge Sort (Quick Sort không stable)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+long long inv = 0;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Merge Sort + đếm số cặp đảo ngược
+
+    return 0;
+}`
+};
+
+// --- Bài 12.5: Binary Search ---
+LESSONS["12.5"] = {
+  title: "Bài 12.5 — Binary Search",
+  objectives: [
+    "Hiểu Binary Search trên mảng đã sắp",
+    "Viết đúng boundary (tránh vòng lặp vô hạn)",
+    "Ứng dụng binary search trên đáp án"
+  ],
+  content: `
+<h1>Binary Search</h1>
+
+<h2>1. Nguyên tắc</h2>
+<p>Tìm giá trị trong <strong>mảng đã sắp</strong>: so với phần tử giữa, loại bỏ nửa không chứa đáp án. O(log n).</p>
+
+<h2>2. Code (thủ công — hiểu rõ)</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">binarySearch</span>(<span class="kw">int</span> a[], <span class="kw">int</span> n, <span class="kw">int</span> x) {
+    <span class="kw">int</span> l = <span class="num">0</span>, r = n - <span class="num">1</span>;
+    <span class="kw">while</span> (l &lt;= r) {
+        <span class="kw">int</span> mid = (l + r) / <span class="num">2</span>;
+        <span class="kw">if</span> (a[mid] == x) <span class="kw">return</span> mid;
+        <span class="kw">if</span> (a[mid] &lt; x) l = mid + <span class="num">1</span>;
+        <span class="kw">else</span> r = mid - <span class="num">1</span>;
+    }
+    <span class="kw">return</span> -<span class="num">1</span>;  <span class="cmt">// không tìm thấy</span>
+}`)}
+
+<h2>3. Code (dùng STL)</h2>
+${code('cpp', `<span class="cmt">// Tìm vị trí đầu tiên của x (hoặc nơi chèn)</span>
+<span class="kw">auto</span> it = <span class="fn">lower_bound</span>(a, a + n, x);
+<span class="kw">if</span> (it != a + n &amp;&amp; *it == x) <span class="cmt">// tìm thấy</span>
+<span class="cmt">// upper_bound: vị trí đầu tiên LỚN HƠN x</span>
+<span class="kw">auto</span> it2 = <span class="fn">upper_bound</span>(a, a + n, x);
+<span class="cmt">// Số phần tử bằng x: it2 - it</span>`)}
+
+<h2>4. Binary Search trên đáp án (tham số hóa)</h2>
+<p>Nhiều bài: "tìm giá trị lớn nhất/nhỏ nhất thỏa điều kiện" — duyệt trên <strong>đáp án</strong> thay vì mảng.</p>
+${code('cpp', `<span class="cmt">// Tìm số LỚN NHẤT x sao cho check(x) = true</span>
+<span class="kw">int</span> l = <span class="num">0</span>, r = <span class="num">1000000000</span>;
+<span class="kw">while</span> (l &lt; r) {
+    <span class="kw">int</span> mid = (l + r + <span class="num">1</span>) / <span class="num">2</span>;  <span class="cmt">// làm tròn LÊN (tìm lớn nhất)</span>
+    <span class="kw">if</span> (<span class="fn">check</span>(mid)) l = mid;      <span class="cmt">// mid được → thử lớn hơn</span>
+    <span class="kw">else</span> r = mid - <span class="num">1</span>;
+}
+<span class="cmt">// l là đáp án</span>
+
+<span class="cmt">// Tìm số NHỎ NHẤT x sao cho check(x) = true</span>
+<span class="cmt">// while (l &lt; r) { mid = (l+r)/2; if (check(mid)) r = mid; else l = mid+1; }</span>`)}
+
+<div class="callout bad">
+<b>Bẫy kinh điển</b>
+<ul>
+<li><code>while (l &lt; r)</code> + <code>mid = (l+r)/2</code> + <code>r = mid</code> → có thể vô hạn khi r-l=1</li>
+<li>Tìm <strong>lớn nhất</strong>: <code>mid = (l+r+1)/2</code>, <code>l = mid</code></li>
+<li>Tìm <strong>nhỏ nhất</strong>: <code>mid = (l+r)/2</code>, <code>r = mid</code></li>
+<li>Luôn test với n=1, n=2, và mảng có phần tử lặp</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Binary search thủ công + lower_bound
+
+    return 0;
+}`
+};
+
+// --- Bài 12.6: Lower/Upper bound & tổng kết chương 12 ---
+LESSONS["12.6"] = {
+  title: "Bài 12.6 — Lower/Upper bound &amp; tổng kết chương 12",
+  objectives: [
+    "Hiểu lower_bound và upper_bound",
+    "Đếm số phần tử bằng giá trị x",
+    "Tổng kết các thuật toán sắp xếp & tìm kiếm"
+  ],
+  content: `
+<h1>Lower/Upper bound &amp; tổng kết chương 12</h1>
+
+<h2>1. lower_bound &amp; upper_bound</h2>
+${code('cpp', `<span class="cmt">// a đã sắp: {1, 3, 3, 3, 5, 7}</span>
+<span class="kw">int</span> lb = <span class="fn">lower_bound</span>(a, a + n, <span class="num">3</span>) - a;  <span class="cmt">// 1 (a[1] = 3, đầu tiên &gt;= 3)</span>
+<span class="kw">int</span> ub = <span class="fn">upper_bound</span>(a, a + n, <span class="num">3</span>) - a;  <span class="cmt">// 4 (đầu tiên &gt; 3)</span>
+<span class="kw">int</span> count = ub - lb;  <span class="cmt">// 3 (số phần tử == 3)</span>`)}
+
+<h2>2. Đếm phần tử theo điều kiện</h2>
+${code('cpp', `<span class="cmt">// Số phần tử &lt;= x: lower_bound(x + 1) - begin</span>
+<span class="cmt">// Số phần tử &lt;  x: lower_bound(x)     - begin</span>
+<span class="cmt">// Số phần tử &gt;  x: end - upper_bound(x)</span>
+<span class="cmt">// Số phần tử &gt;= x: end - lower_bound(x)</span>
+
+<span class="kw">auto</span> it = <span class="fn">lower_bound</span>(a, a + n, x + <span class="num">1</span>);
+<span class="kw">int</span> leCount = it - a;  <span class="cmt">// số phần tử &lt;= x</span>`)}
+
+<h2>3. Bảng tổng kết chương 12</h2>
+<table>
+<tr><th>Thuật toán</th><th>Thời gian</th><th>Đặc điểm</th></tr>
+<tr><td>Bubble/Selection/Insertion</td><td>O(n^2)</td><td>Đơn giản, n nhỏ</td></tr>
+<tr><td>Quick Sort</td><td>O(n log n) tb</td><td>In-place, không stable</td></tr>
+<tr><td>Merge Sort</td><td>O(n log n)</td><td>Stable, O(n) memory</td></tr>
+<tr><td>Binary Search</td><td>O(log n)</td><td>Mảng đã sắp</td></tr>
+<tr><td>lower_bound/upper_bound</td><td>O(log n)</td><td>Đếm / tìm vị trí</td></tr>
+</table>
+
+<h2>4. Bài tập tổng hợp</h2>
+<ol>
+<li>Sắp xếp n số, tìm số lần xuất hiện của x (upper - lower)</li>
+<li>Đếm số cặp (i,j) sao cho a[i]+a[j]=target (sắp + 2 con trỏ)</li>
+<li>Binary search trên đáp án: tìm kích thước lớn nhất thỏa điều kiện</li>
+<li>Merge Sort đếm số cặp đảo ngược</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Bạn đã hoàn thành chương 12. Sang chương 13, chúng ta sẽ học về <strong>đệ quy &amp; quay lui</strong>.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài tập tổng hợp sắp xếp & tìm kiếm
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 13: Đệ Quy & Quay Lui (6 bài)
+// ============================================================
+
+// --- Bài 13.1: Đệ quy cơ bản ---
+LESSONS["13.1"] = {
+  title: "Bài 13.1 — Đệ quy cơ bản",
+  objectives: [
+    "Hiểu khái niệm đệ quy và base case",
+    "Viết các hàm đệ quy: giai thừa, Fibonacci",
+    "Hiểu stack và giới hạn đệ quy"
+  ],
+  content: `
+<h1>Đệ quy cơ bản</h1>
+
+<h2>1. Đệ quy là gì?</h2>
+<p><strong>Đệ quy</strong> là kỹ thuật trong đó một hàm gọi chính nó. Cần:</p>
+<ul>
+<li><strong>Base case</strong> (trường hợp dừng) — không gọi đệ quy nữa</li>
+<li><strong>Recursive case</strong> (trường hợp đệ quy) — gọi lại với bài toán nhỏ hơn</li>
+</ul>
+
+<h2>2. Ví dụ: Giai thừa</h2>
+<p>$n! = n \times (n-1)!$, với $0! = 1$</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">fact</span>(<span class="kw">long</span> <span class="kw">long</span> n) {
+    <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;  <span class="cmt">// base case</span>
+    <span class="kw">return</span> n * <span class="fn">fact</span>(n - <span class="num">1</span>);  <span class="cmt">// recursive case</span>
+}`)}
+
+<h2>3. Ví dụ: Fibonacci</h2>
+<p>$F(n) = F(n-1) + F(n-2)$, với $F(1) = F(2) = 1$</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n <= <span class="2</span>) <span class="kw">return</span> <span class="num">1</span>;  <span class="cmt">// base case</span>
+    <span class="kw">return</span> <span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>);  <span class="cmt">// O(2^n) — rất chậm!</span>
+}`)}
+
+<h2>4. Stack frame &amp; giới hạn</h2>
+<p>Mỗi lần gọi đệ quy, một <strong>stack frame</strong> được tạo trên heap stack. Stack thường giới hạn ~$10^6$ frame → đệ quy sâu hơn $10^6$ mức sẽ stack overflow.</p>
+
+${code('cpp', `<span class="cmt">// Đệ quy sâu (rủi ro stack overflow):</span>
+<span class="cmt">// fib(100000) sẽ tràn stack</span>
+
+<span class="cmt">// Chuyển đệ quy thành lặp (dùng stack tự chứa hoặc quy nạp):</span>
+<span class="kw">long</span> <span class="kw">long</span> <span class="fn">fibIter</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n <= <span class="num">2</span>) <span class="kw">return</span> <span class="num">1</span>;
+    <span class="kw">long</span> <span class="kw">long</span> a = <span class="num">1</span>, b = <span class="num">1</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">3</span>; i <= n; i++) {
+        <span class="kw">long</span> <span class="kw">long</span> c = a + b;
+        a = b;
+        b = c;
+    }
+    <span class="kw">return</span> b;
+}`)}
+
+<div class="callout bad">
+<b>Lưu ý</b>
+<ul>
+<li>Fibonacci đệ quy đơn giản: $O(2^n)$ — không dùng khi n > 30</li>
+<li>Dùng Fibonacci lặp hoặc ma trận để xử lý n lớn</li>
+<li>Kiểm tra base case trước để tránh vòng lặp vô hạn</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Viết fact(), fibIter()
+
+    return 0;
+}`
+};
+
+// --- Bài 13.2: Đệ quy trên cấu trúc (mảng, cây) ---
+LESSONS["13.2"] = {
+  title: "Bài 13.2 — Đệ quy trên cấu trúc",
+  objectives: [
+    "Sử dụng đệ quy trên mảng (chia trị và trị)",
+    "Đệ quy trên cây (DFS theo cây)",
+    "Hiểu invariant trong đệ quy"
+  ],
+  content: `
+<h1>Đệ quy trên cấu trúc</h1>
+
+<h2>1. Chia trị và trị (Divide &amp; Conquer)</h2>
+<p>Chia bài toán thành 2 (hoặc nhiều) phần con độc lập, giải từng phần, gộp kết quả.</p>
+
+${code('cpp', `<span class="cmt">// Tìm max trong mảng bằng đệ quy (chia đôi)</span>
+<span class="kw">int</span> <span class="fn">findMax</span>(<span class="kw">int</span> a[], <span class="kw">int</span> l, <span class="kw">int</span> r) {
+    <span class="kw">if</span> (l == r) <span class="kw">return</span> a[l];  <span class="cmt">// base: 1 phần tử</span>
+    <span class="kw">int</span> m = (l + r) / <span class="num">2</span>;
+    <span class="kw">return</span> <span class="fn">max</span>(<span class="fn">findMax</span>(a, l, m),
+             <span class="fn">findMax</span>(a, m + <span class="num">1</span>, r));  <span class="cmt">// gộp 2 nửa</span>
+}`)}
+
+<h2>2. Đệ quy trên cây (DFS)</h2>
+<p>Duyệt cây nhị phân bằng đệ quy — mỗi node gọi đệ quy cho con trái rồi con phải.</p>
+
+${code('cpp', `<span class="kw">struct</span> Node {
+    <span class="kw">int</span> val;
+    Node *left, *right;
+};
+
+<span class="cmt">// In preorder: root → left → right</span>
+<span class="kw">void</span> <span class="fn">preorder</span>(Node* node) {
+    <span class="kw">if</span> (!node) <span class="kw">return</span>;  <span class="cmt">// base case: null</span>
+    <span class="kw">cout</span> &lt;&lt; node-&gt;val &lt;&lt; endl;  <span class="cmt">// thăm root</span>
+    <span class="fn">preorder</span>(node-&gt;left);   <span class="cmt">// đệ quy trái</span>
+    <span class="fn">preorder</span>(node-&gt;right);  <span class="cmt">// đệ quy phải</span>
+}`)}
+
+<h2>3. Invariant (điều bất biến)</h2>
+<p>Trong đệ quy, giữ nguyên <strong>invariant</strong> (điều bất biến) tại mọi mức đệ quy để chứng minh tính đúng.</p>
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Đệ quy trên mảng: chia đôi → O(n) hoặc O(n log n) tùy thao tác gộp</li>
+<li>Đệ quy trên cây: mỗi node xử lý O(1) → O(n) tổng (n = số node)</li>
+<li>Khi đệ quy trên cây, nhớ kiểm tra null trước khi truy cập con</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int a[1000];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Đọc n và mảng a, gọi findMax
+
+    return 0;
+}`
+};
+
+// --- Bài 13.3: Quay lui (Backtracking) cơ bản ---
+LESSONS["13.3"] = {
+  title: "Bài 13.3 — Quay lui (Backtracking) cơ bản",
+  objectives: [
+    "Hiểu nguyên tắc quay lui: thử - kiểm tra - lùi",
+    "Ứng dụng: in hoán vị, tổ hợp",
+    "Hiểu pruning (cắt tỉa)"
+  ],
+  content: `
+<h1>Quay lui (Backtracking) cơ bản</h1>
+
+<h2>1. Nguyên tắc</h2>
+<p>Quay lui là <strong>thử từng lựa chọn</strong>, nếu đúng thì tiếp tục, sai thì <strong>lùi lại</strong> và thử lựa chọn khác. Tương tự chơi cờ vua: thử nước đi, nếu thua thì rút lại.</p>
+
+${code('cpp', `<span class="kw">bool</span> used[<span class="num">10</span>];  <span class="cmt">// dùng chưa?</span>
+
+<span class="cmt">// In hoán vị của 1..n</span>
+<span class="kw">void</span> <span class="fn">backtrack</span>(<span class="kw">int</span> n, <span class="kw">int</span> depth) {
+    <span class="kw">if</span> (depth == n + <span class="num">1</span>) {  <span class="cmt">// in ra hoán vị</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) <span class="kw">cout</span> &lt;&lt; used[i] &lt;&lt; " ";
+        <span class="kw">cout</span> &lt;&lt; endl;
+        <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> x = <span class="num">1</span>; x &lt;= n; x++) {
+        <span class="kw">if</span> (!used[x]) {
+            used[x] = <span class="kw">true</span>;  <span class="cmt">// thử</span>
+            used[depth] = x;  <span class="cmt">// gán</span>
+            <span class="fn">backtrack</span>(n, depth + <span class="num">1</span>);  <span class="cmt">// đệ quy</span>
+            used[x] = <span class="kw">false</span>;  <span class="cmt">// lùi (un-try)</span>
+        }
+    }
+}`)}
+
+<h2>2. In tất cả tổ hợp k từ n</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">comb</span>(<span class="kw">int</span> n, <span class="kw">int</span> k, <span class="kw">int</span> start) {
+    <span class="kw">if</span> (k == <span class="num">0</span>) {  <span class="cmt">// in tổ hợp hiện tại</span>
+        <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> i = start; i &lt;= n; i++) {
+        <span class="kw">cout</span> &lt;&lt; i &lt;&lt; " ";
+        <span class="fn">comb</span>(n, k - <span class="num">1</span>, i + <span class="num">1</span>);  <span class="cmt">// chọn i, tiếp từ i+1</span>
+    }
+}`)}
+
+<h2>3. Pruning (cắt tỉa)</h2>
+<p>Cắt tỉa giúp bỏ bớt nhánh không có cơ hội giải:</p>
+<ul>
+<li>Đề bài có ràng buộc (ví dụ: tổng &gt; limit) → cắt ngay khi vi phạm</li>
+<li>Đề bài có tính đối xứng (ví dụ: tổ hợp không lặp) → chỉ duyệt 1 nhánh</li>
+</ul>
+
+${code('cpp', `<span class="cmt">// Tìm bộ 3 số trong mảng có tổng bằng x (3SUM - pruning)</span>
+<span class="kw">void</span> <span class="fn">threeSum</span>(<span class="kw">int</span> a[], <span class="kw">int</span> n, <span class="kw">int</span> x, <span class="kw">int</span> idx, <span class="kw">int</span> sum) {
+    <span class="kw">if</sum == x &amp;&amp; idx == n) { <span class="cmt">// tìm thấy</span>
+        <span class="kw">return</span>;
+    }
+    <span class="kw">if</span> (idx == n) <span class="kw">return</span>;
+    <span class="kw">if</span> (sum &gt; x &amp;&amp; a[idx] &gt; <span class="num">0</span>) <span class="kw">return</span>;  <span class="cmt">// pruning: sum đã vượt</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = idx; i &lt; n; i++) {
+        <span class="fn">threeSum</span>(a, n, x, i + <span class="num">1</span>, sum + a[i]);  <span class="cmt">// chọn a[i]</span>
+        <span class="fn">threeSum</span>(a, n, x, i + <span class="num">1</span>, sum);  <span class="cmt">// không chọn a[i]</span>
+    }
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>Backtracking = DFS trên cây lựa chọn</li>
+<li>Luôn nhớ "un-try" (lùi lại) sau khi đệ quy</li>
+<li>Pruning càng sớm càng hiệu quả</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+bool used[10];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // In tất cả hoán vị của 1..n
+
+    return 0;
+}`
+};
+
+// --- Bài 13.4: Quay lui: N-Queen ---
+LESSONS["13.4"] = {
+  title: "Bài 13.4 — N-Queen (Quay lui kinh điển)",
+  objectives: [
+    "Giải bài toán N-Queen bằng quay lui",
+    "Tối ưu với tập hợp (set) để kiểm tra O(1)",
+    "Hiểu cách áp dụng vào bài toán thực tế"
+  ],
+  content: `
+<h1>N-Queen (Quay lui kinh điển)</h1>
+
+<h2>1. Đề bài</h2>
+<p>Đặt N quân hậu trên bàn cờ N×N sao cho không quân nào tấn công quân nào (không cùng hàng, cột, hoặc đường chéo).</p>
+
+<h2>2. Code</h2>
+${code('cpp', `<span class="kw">int</span> n, ans = <span class="num">0</span>;
+<span class="kw">bool</span> col[<span class="num">15</span>], diag1[<span class="num">30</span>], diag2[<span class="num">30</span>];
+<span class="kw">int</span> queen[<span class="num">15</span>];  <span class="cmt">// queen[row] = col</span>
+
+<span class="kw">void</span> <span class="fn">solve</span>(<span class="kw">int</span> row) {
+    <span class="kw">if</span> (row == n) {
+        ans++;
+        <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">0</span>; c &lt; n; c++) {
+        <span class="kw">int</span> d1 = row + c, d2 = row - c + n;  <span class="cmt">// chỉ số đường chéo</span>
+        <span class="kw">if</span> (!col[c] &amp;&amp; !diag1[d1] &amp;&amp; !diag2[d2]) {
+            col[c] = diag1[d1] = diag2[d2] = <span class="kw">true</span>;
+            queen[row] = c;
+            <span class="fn">solve</span>(row + <span class="num">1</span>);
+            col[c] = diag1[d1] = diag2[d2] = <span class="kw">false</span>;
+        }
+    }
+}`)}
+
+<h2>3. Kết quả cho N = 1 đến 8</h2>
+<table>
+<tr><th>N</th><th>Số cách</th></tr>
+<tr><td>1</td><td>1</td></tr>
+<tr><td>4</td><td>2</td></tr>
+<tr><td>5</td><td>10</td></tr>
+<tr><td>6</td><td>4</td></tr>
+<tr><td>7</td><td>40</td></tr>
+<tr><td>8</td><td>92</td></tr>
+</table>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Kiểm tra chéo: d1 = row + col (đường chéo ↘), d2 = row - col (đường chéo ↙)</li>
+<li>Dùng set thay array nếu n lớn (n &gt; 1000)</li>
+<li>Pruning: nếu col[c] đã dùng thì bỏ qua ngay → tiết kiệm thời gian</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int n, ans;
+bool col[15], diag1[30], diag2[30];
+
+void solve(int row) {
+    if (row == n) { ans++; return; }
+    for (int c = 0; c < n; c++) {
+        int d1 = row + c, d2 = row - c + n;
+        if (!col[c] &amp;&amp; !diag1[d1] &amp;&amp; !diag2[d2]) {
+            col[c] = diag1[d1] = diag2[d2] = true;
+            solve(row + 1);
+            col[c] = diag1[d1] = diag2[d2] = false;
+        }
+    }
+}
+
+int main(){
+    cin &gt;&gt; n;
+    solve(0);
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}`
+};
+
+// --- Bài 13.5: DFS &amp; BFS trên cây ---
+LESSONS["13.5"] = {
+  title: "Bài 13.5 — DFS &amp; BFS trên cây",
+  objectives: [
+    "Đệ quy DFS (dùng đệ quy) và BFS (dùng hàng đợi)",
+    "Ứng dụng: tìm đường đi, tính độ cao, kiểm tra liên thông",
+    "Hiểu khác biệt DFS và BFS"
+  ],
+  content: `
+<h1>DFS &amp; BFS trên cây</h1>
+
+<h2>1. DFS (Depth-First Search) bằng đệ quy</h2>
+<p>DFS đi <strong>sâu trước</strong>: duyệt hết một nhánh trước khi quay lại. Dùng đệ quy tự nhiên.</p>
+
+${code('cpp', `<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; adj[<span class="num">100005</span>];  <span class="cmt">// danh sách kề</span>
+<span class="kw">bool</span> visited[<span class="num">100005</span>];
+
+<span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">int</span> u) {
+    visited[u] = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+        <span class="kw">if</span> (!visited[v]) {
+            <span class="fn">dfs</span>(v);  <span class="cmt">// đệ quy đi sâu</span>
+        }
+    }
+}`)}
+
+<h2>2. BFS (Breadth-First Search) bằng hàng đợi</h2>
+<p>BFS duyệt <strong>ngang</strong>: xử lý hết tầng hiện tại trước khi xuống tầng sau. Dùng queue.</p>
+
+${code('cpp', `<span class="kw">queue</span>&lt;<span class="kw">int</span>&gt; q;
+<span class="kw">int</span> dist[<span class="num">100005</span>];  <span class="cmt">// khoảng cách từ node gốc</span>
+
+<span class="kw">void</span> <span class="fn">bfs</span>(<span class="kw">int</span> start) {
+    q.push(start);
+    dist[start] = <span class="num">0</span>;
+    visited[start] = <span class="kw">true</span>;
+
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">int</span> u = q.front(); q.pop();
+        <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+            <span class="kw">if</span> (!visited[v]) {
+                visited[v] = <span class="kw">true</span>;
+                dist[v] = dist[u] + <span class="num">1</span>;  <span class="cmt">// BFS = ngắn nhất trên cây</span>
+                q.push(v);
+            }
+        }
+    }
+}`)}
+
+<h2>3. So sánh DFS vs BFS</h2>
+<table>
+<tr><th></th><th>DFS (đệ quy)</th><th>BFS (queue)</th></tr>
+<tr><td>Kỹ thuật</td><td>Stack (ngầm)</td><td>Queue (hiển thị)</td></tr>
+<tr><td>Đi</td><td>Sâu trước</td><td>Ngang (theo tầng)</td></tr>
+<tr><td>Độ phức tạp</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+<tr><td>Ứng dụng</td><td>Kiểm tra cycle, topological sort</td><td>Đường đi ngắn nhất (unweighted)</td></tr>
+</table>
+
+<h2>4. DFS lặp (không đệ quy)</h2>
+<p>Tránh stack overflow khi n lớn — dùng stack tự chứa:</p>
+
+${code('cpp', `<span class="kw">void</span> <span class="fn">dfsIterative</span>(<span class="kw">int</span> start) {
+    <span class="kw">stack</span>&lt;<span class="kw">int</span>&gt; st;
+    st.push(start);
+    visited[start] = <span class="kw">true</span>;
+
+    <span class="kw">while</span> (!st.empty()) {
+        <span class="kw">int</span> u = st.top(); st.pop();
+        <span class="kw">cout</span> &lt;&lt; u &lt;&lt; " ";
+        <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+            <span class="kw">if</span> (!visited[v]) {
+                visited[v] = <span class="kw">true</span>;
+                st.push(v);
+            }
+        }
+    }
+}`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>DFS đệ quy: dễ viết nhưng stack overflow khi n &gt; 10^5 (dùng DFS lặp thay)</li>
+<li>BFS: khoảng cách trong cây = số layer (nhanh nhất)</li>
+<li>Kiểm tra cycle: DFS + visited 2 trạng thái (0: chưa thăm, 1: đang xử lý, 2: xong)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <queue>
+#include <stack>
+using namespace std;
+
+int n, m;
+vector&lt;int&gt; adj[100005];
+bool visited[100005];
+int dist[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin &gt;&gt; n &gt;&gt; m;
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        cin &gt;&gt; u &gt;&gt; v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+
+    // BFS từ node 1, in ra khoảng cách tới các node
+
+    return 0;
+}`
+};
+
+// --- Bài 13.6: Tổng kết chương 13 ---
+LESSONS["13.6"] = {
+  title: "Bài 13.6 — Tổng kết chương 13",
+  objectives: [
+    "Ôn tập đệ quy, quay lui, DFS, BFS",
+    "Nhận diện bài toán: khi nào dùng quay lui vs DFS",
+    "Bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 13: Đệ Quy &amp; Quay Lui</h1>
+
+<h2>1. Bảng tổng kết</h2>
+<table>
+<tr><th>Kỹ thuật</th><th>Ứng dụng</th><th>Độ phức tạp</th></tr>
+<tr><td>Đệ quy cơ bản</td><td>Giai thừa, Fibonacci, Merge Sort</td><td>Tùy bài</td></tr>
+<tr><td>Quay lui (backtracking)</td><td>Hoán vị, N-Queen, 3SUM</td><td>O(n!) hoặc O(2^n)</td></tr>
+<tr><td>DFS (đệ quy)</td><td>Duyệt đồ thị, kiểm tra cycle</td><td>O(V + E)</td></tr>
+<tr><td>BFS (queue)</td><td>Đường đi ngắn nhất, layer</td><td>O(V + E)</td></tr>
+<tr><td>DFS (lặp)</td><td>Tránh stack overflow khi n lớn</td><td>O(V + E)</td></tr>
+</table>
+
+<h2>2. Cách nhận diện bài toán</h2>
+<ul>
+<li><strong>Quay lui</strong>: đề bài yêu cầu in ra <strong>tất cả</strong> cấu hình (hoán vị, tổ hợp, subset...)</li>
+<li><strong>DFS</strong>: duyệt hết một nhánh, kiểm tra liên thông, topological sort</li>
+<li><strong>BFS</strong>: tìm đường đi <strong>ngắn nhất</strong> (unweighted graph), đếm tầng</li>
+</ul>
+
+<h2>3. Bài tập tổng hợp</h2>
+<ol>
+<li>Đếm số đường đi từ A đến B trong cây (DFS)</li>
+<li>Tìm đường đi ngắn nhất từ A đến B (BFS + queue)</li>
+<li>Đặt N-Queen trên bàn cờ N×N (Backtracking)</li>
+<li>Kiểm tra cycle trong đồ thị có hướng (DFS 2 trạng thái)</li>
+</ol>
+
+<h2>4. Chuyển tiếp</h2>
+<p>Từ chương 14, ta sẽ học <strong>Quy hoạch động (DP)</strong> — kỹ thuật ghi nhớ để tránh tính lại các trạng thái lặp.</p>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Hoàn thành chương 13. Sang chương 14: Quy hoạch động cơ bản.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int n, m;
+vector&lt;int&gt; adj[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin &gt;&gt; n &gt;&gt; m;
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        cin &gt;&gt; u &gt;&gt; v;
+        adj[u].push_back(v);
+    }
+
+    // Bài tập tổng hợp
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 14: Quy hoạch động (DP) cơ bản (6 bài)
+// ============================================================
+
+// --- Bài 14.1: Giới thiệu DP & Fibonacci memoization ---
+LESSONS["14.1"] = {
+  title: "Bài 14.1 — Giới thiệu DP: Fibonacci memoization",
+  objectives: [
+    "Hiểu khái niệm DP (lưu trạng thái tránh tính lại)",
+    "So sánh đệ quy thuần vs DP memoization",
+    "Viết top-down (memoization)"
+  ],
+  content: `
+<h1>Quy hoạch động (DP) cơ bản — Fibonacci memoization</h1>
+
+<h2>1. ĐP là gì?</h2>
+<p><strong>Quy hoạch động</strong> (DP) chia bài lớn thành <strong>các bài nhỏ chồng chéo</strong>, lưu kết quả từng bài để không tính lại. Hai trạng thái:</p>
+<ul>
+<li><strong>Top-down</strong> (memoization): đệ quy + lưu cache</li>
+<li><strong>Bottom-up</strong>: lặp từ nhỏ đến lớn</li>
+</ul>
+
+<h2>2. Fibonacci — đệ quy thuần (SẤY)</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n <= <span class="num">2</span>) <span class="kw">return</span> <span class="num">1</span>;
+    <span class="kw">return</span> <span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>);  <span class="cmt">// O(2^n), tính lại nhiều lần</span>
+}`)}
+
+<h2>3. Fibonacci — memoization (top-down)</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> memo[<span class="num">100005</span>];
+
+<span class="kw">long</span> <span class="kw">long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n <= <span class="num">2</span>) <span class="kw">return</span> <span class="num">1</span>;
+    <span class="kw">if</span> (memo[n] != <span class="num">0</span>) <span class="kw">return</span> memo[n];  <span class="cmt">// đã tính → dùng lại</span>
+    <span class="kw">return</span> memo[n] = <span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>);  <span class="cmt">// O(n)</span>
+}`)}
+
+<h2>4. Bottom-up (lặp)</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> dp[<span class="num">100005</span>];
+dp[<span class="num">1</span>] = dp[<span class="num">2</span>] = <span class="num">1</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">3</span>; i <= n; i++) {
+    dp[i] = dp[i - <span class="num">1</span>] + dp[i - <span class="num">2</span>];  <span class="cmt">// O(n), không stack overflow</span>
+}`)}
+
+<div class="callout good">
+<b>Mẹo</b>
+<ul>
+<li>DP = đệ quy + ghi nhớ</li>
+<li>Memoization: đệ quy + check cache</li>
+<li>Bottom-up: lặp từ nhỏ lên lớn, tránh stack overflow</li>
+<li>Mỗi bài DP thường có <strong>bài con chồng chéo</strong> (overlapping subproblems)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+long long memo[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin >> n;
+    // Viết fib memoization
+
+    return 0;
+}`
+};
+
+// --- Bài 14.2: DP trên mảng 1 chiều (tổng đoạn) ---
+LESSONS["14.2"] = {
+  title: "Bài 14.2 — DP trên mảng 1 chiều: tổng đoạn",
+  objectives: [
+    "DP trạng thái: dp[i] = kết quả cho prefix i",
+    "Bài toán: chia mảng thành đoạn bằng nhau / chia tiền",
+    "Suy luận transition"
+  ],
+  content: `
+<h1>DP trên mảng 1 chiều: tổng đoạn</h1>
+
+<h2>1. Đề bài</h2>
+<p>Cho mảng a[1..n]. Chia mảng thành 2 đoạn sao cho tổng 2 đoạn bằng nhau (nếu có).</p>
+
+<h2>2. DP trạng thái</h2>
+<p><code>dp[i]</code> = tổng prefix đến i (tổng các phần từ 1..i).</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> dp[<span class="num">100005</span>];
+dp[<span class="num">0</span>] = <span class="num">0</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+    dp[i] = dp[i - <span class="num">1</span>] + a[i];  <span class="cmt">// transition: prefix i = prefix i-1 + a[i]</span>
+}
+
+// Tổng đoạn từ l..r:
+<span class="cmt">// sum(l..r) = dp[r] - dp[l-1]</span>
+<span class="kw">bool</span> <span class="fn">canSplit</span>(<span class="kw">long</span> <span class="kw">long</span> total) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i < n; i++) {
+        <span class="kw">if</span> (dp[i] == total - dp[i]) <span class="kw">return</span> <span class="kw">true</span>;  <span class="cmt">// đoạn trái = đoạn phải</span>
+    }
+    <span class="kw">return</span> <span class="kw">false</span>;
+}`)}
+
+<h2>3. Đề bài mở rộng: chia tiền tối thiểu</h2>
+<p>Nếu không chia bằng được, tìm khoảng cách nhỏ nhất giữa tổng 2 đoạn.</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> minDiff = <span class="num">1e18</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i < n; i++) {
+    <span class="kw">long</span> <span class="kw">long</span> left = dp[i], right = total - left;
+    minDiff = <span class="fn">min</span>(minDiff, <span class="fn">abs</span>(left - right));
+}`)}
+
+<h2>4. Luật vàng DP</h2>
+<ul>
+<li>Xác định <strong>trạng thái</strong> (dp[i] = gì?)</li>
+<li>Xác định <strong>transition</strong> (dp[i] phụ thuộc vào dp[j] nào?)</li>
+<li>Xác định <strong>base case</strong> (dp[0] = ...)</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Dùng prefix sum để tính tổng đoạn O(1)</li>
+<li>Long long nếu tổng có thể vượt 10^9</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+long long dp[100005];
+int a[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin >> n;
+    long long total = 0;
+    for (int i = 1; i <= n; i++) { cin >> a[i]; total += a[i]; }
+    // Viết dp prefix sum
+
+    return 0;
+}`
+};
+
+// --- Bài 14.3: DP: con thú nhảy (cách leo thang) ---
+LESSONS["14.3"] = {
+  title: "Bài 14.3 — Con thú nhảy / leo thang",
+  objectives: [
+    "DP: dp[i] = số cách đến bước i",
+    "Transition: dp[i] = dp[i-1] + dp[i-2] (bước 1 hoặc 2)",
+    "Modulo để tránh tràn"
+  ],
+  content: `
+<h1>Con thú nhảy / leo thang</h1>
+
+<h2>1. Đề bài</h2>
+<p>Con thú đứng ở bậc 0, muốn lên bậc n. Mỗi lần nhảy 1 hoặc 2 bậc. Có bao nhiêu cách nhảy lên?</p>
+
+<h2>2. DP trạng thái &amp; transition</h2>
+${code('cpp', `<span class="cmt">// dp[i] = số cách đến bậc i</span>
+dp[<span class="num">0</span>] = <span class="num">1</span>;  <span class="cmt">// base: đứng tại bậc 0 → 1 cách (không nhảy)</span>
+dp[<span class="num">1</span>] = <span class="num">1</span>;  <span class="cmt">// base: lên bậc 1 → 1 cách (nhảy 1 bậc)</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i <= n; i++) {
+    <span class="cmt">// đến i có thể từ i-1 (nhảy 1) hoặc i-2 (nhảy 2)</span>
+    dp[i] = (dp[i - <span class="num">1</span>] + dp[i - <span class="num">2</span>]) % <span class="num">1000000007</span>;
+}`)}
+
+<h2>3. Giải thích transition</h2>
+<ul>
+<li>Từ bậc i-1: nhảy 1 bậc → đến i</li>
+<li>Từ bậc i-2: nhảy 2 bậc → đến i</li>
+<li>Tổng: dp[i] = dp[i-1] + dp[i-2]</li>
+</ul>
+
+<h2>4. Mở rộng: nhảy 1, 2, hoặc 3 bậc</h2>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+    <span class="cmt">// dp[i] = dp[i-1] + dp[i-2] + dp[i-3]</span>
+    dp[i] = dp[i - <span class="num">1</span>];
+    <span class="kw">if</span> (i >= <span class="num">2</span>) dp[i] = (dp[i] + dp[i - <span class="num">2</span>]) % <span class="num">1000000007</span>;
+    <span class="kw">if</span> (i >= <span class="num">3</span>) dp[i] = (dp[i] + dp[i - <span class="num">3</span>]) % <span class="num">1000000007</span>;
+}`)}
+
+<h2>5. Lưu ý modulo</h2>
+<p>Số cách tăng rất nhanh → dùng <code>mod = 10^9 + 7</code> để tránh tràn số.</p>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>dp[i] = sum của các trạng thái có thể chuyển đến i</li>
+<li>Kiểm tra i >= k trước khi truy cập dp[i-k]</li>
+<li>Modulo sau mỗi phép cộng</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+long long dp[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin >> n;
+    // Viết dp leo thang
+
+    return 0;
+}`
+};
+
+// --- Bài 14.4: DP: Longest Increasing Subsequence (LIS) ---
+LESSONS["14.4"] = {
+  title: "Bài 14.4 — Chuỗi con tăng dài nhất (LIS)",
+  objectives: [
+    "Hiểu LIS: dp[i] = dài nhất kết thúc tại i",
+    "Viết O(n^2) DP và O(n log n) tối ưu",
+    "Ứng dụng thực tế"
+  ],
+  content: `
+<h1>Longest Increasing Subsequence (LIS)</h1>
+
+<h2>1. Đề bài</h2>
+<p>Tìm độ dài của chuỗi con (không nhất thiết liên tiếp) tăngStrict nhất dài nhất.</p>
+
+<h2>2. DP O(n^2)</h2>
+${code('cpp', `<span class="cmt">// dp[i] = độ dài LIS kết thúc tại i</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+    dp[i] = <span class="num">1</span>;  <span class="cmt">// ít nhất chính nó</span>
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j < i; j++) {
+        <span class="kw">if</span> (a[j] < a[i]) {
+            <span class="cmt">// có thể nối a[i] sau chuỗi kết thúc tại j</span>
+            dp[i] = <span class="fn">max</span>(dp[i], dp[j] + <span class="num">1</span>);
+        }
+    }
+}`)}
+
+<h2>3. Tối ưu O(n log n) (dùng lower_bound)</h2>
+${code('cpp', `<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; tails;  <span class="cmt">// tails[len] = kết尾 nhỏ nhất của chuỗi dài len</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> x : a) {
+    <span class="kw">auto</span> it = <span class="fn">lower_bound</span>(tails.begin(), tails.end(), x);
+    <span class="kw">if</span> (it == tails.end()) tails.push_back(x);  <span class="cmt">// x lớn hơn hết → kéo dài</span>
+    <span class="kw">else</span> *it = x;  <span class="cmt">// thay thế → giữ tails nhỏ hơn</span>
+}
+<span class="cmt">// Đáp án = tails.size()</span>`)}
+
+<h2>4. Bảng so sánh</h2>
+<table>
+<tr><th>Phương pháp</th><th>Độ phức tạp</th></tr>
+<tr><td>DP O(n^2)</td><td>O(n^2)</td></tr>
+<tr><td>Tối ưu + lower_bound</td><td>O(n log n)</td></tr>
+</table>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>LIS thường xuất hiện trong bài "sắp xếp gần đúng", "xóa ít nhất để tăng"</li>
+<li>n < 5000 → dùng O(n^2); n lớn hơn → dùng O(n log n)</li>
+<li>Lưu mảng prev[] để khôi phục lại chuỗi thực tế</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin >> n;
+    vector&lt;int&gt; a(n);
+    for (int &amp;x : a) cin >> x;
+
+    // Viết LIS O(n^2) hoặc O(n log n)
+
+    return 0;
+}`
+};
+
+// --- Bài 14.5: DP: Barn / Money change (tối thiểu) ---
+LESSONS["14.5"] = {
+  title: "Bài 14.5 — Đổi tiền / tích lũy số",
+  objectives: [
+    "DP: dp[i] = giá trị tối ưu cho tổng i",
+    "Transition: dp[i] = min(dp[i - coin] + 1)",
+    "Hiểu khác biệt min/max DP"
+  ],
+  content: `
+<h1>Đổi tiền / tích lũy số (DP min/max)</h1>
+
+<h2>1. Đề bài</h2>
+<p>Cho các mệnh值 coin[1..m]. Tìm số đồng coin ít nhất để tạo tổng bằng n (hoặc báo -1 nếu không thể).</p>
+
+<h2>2. DP trạng thái &amp; transition</h2>
+${code('cpp', `<span class="cmt">// dp[i] = số đồng coin ít nhất để tạo tổng i</span>
+dp[<span class="num">0</span>] = <span class="num">0</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) dp[i] = <span class="num">INF</span>;  <span class="cmt">// INF = vô cùng lớn</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> c : coins) {
+        <span class="kw">if</span> (i >= c) {
+            dp[i] = <span class="fn">min</span>(dp[i], dp[i - c] + <span class="num">1</span>);
+        }
+    }
+}
+
+// dp[n] là đáp án (nếu dp[n] == INF → không thể)`)}
+
+<h2>3. Ví dụ</h2>
+<ul>
+<li>Coins: {1, 3, 4}, n = 6 → đáp án = 2 (4 + 2? không, 3+3 = 2 đồng)</li>
+<li>Coins: {2}, n = 3 → không thể → -1</li>
+</ul>
+
+<h2>4. Biến thể: số cách tạo tổng</h2>
+${code('cpp', `<span class="cmt">// dp[i] = số cách tạo tổng i (mỗi coin dùng được nhiều lần)</span>
+dp[<span class="num">0</span>] = <span class="num">1</span>;
+<span class="kw">for</span> (<span class="kw">int</span> c : coins) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = c; i <= n; i++) {
+        dp[i] += dp[i - c];  <span class="cmt">// chọn coin c, còn lại tạo i-c</span>
+    }
+}`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>DP min: khởi tạo INF, lấy min</li>
+<li>DP max: khởi tạo -INF, lấy max</li>
+<li>DP số cách: khởi tạo dp[0] = 1, cộng dồn</li>
+<li>Lưu ý thứ tự vòng lặp: coin ngoài vs tổng trong thay đổi kết quả (không lặp/lặp được coin)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m; cin >> n >> m;
+    vector&lt;int&gt; coins(m);
+    for (int &amp;x : coins) cin >> x;
+
+    // Viết dp đổi tiền
+
+    return 0;
+}`
+};
+
+// --- Bài 14.6: Tổng kết chương 14 ---
+LESSONS["14.6"] = {
+  title: "Bài 14.6 — Tổng kết chương 14",
+  objectives: [
+    "Ôn tập các bài DP cơ bản",
+    "Nhận diện bài DP: trạng thái & transition",
+    "Bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 14: Quy hoạch động cơ bản</h1>
+
+<h2>1. Bảng tổng kết</h2>
+<table>
+<tr><th>Bài toán</th><th>Trạng thái dp</th><th>Transition</th></tr>
+<tr><td>Fibonacci</td><td>dp[i] = fib(i)</td><td>dp[i] = dp[i-1] + dp[i-2]</td></tr>
+<tr><td>Tổng đoạn / prefix</td><td>dp[i] = sum prefix i</td><td>dp[i] = dp[i-1] + a[i]</td></tr>
+<tr><td>Leo thang</td><td>dp[i] = số cách đến i</td><td>dp[i] = dp[i-1] + dp[i-2]</td></tr>
+<tr><td>LIS</td><td>dp[i] = LIS kết thúc i</td><td>dp[i] = max(dp[j]+1) với a[j] < a[i]</td></tr>
+<tr><td>Đổi tiền (min)</td><td>dp[i] = coin ít nhất cho i</td><td>dp[i] = min(dp[i-c]+1)</td></tr>
+<tr><td>Đổi tiền (số cách)</td><td>dp[i] = số cách tạo i</td><td>dp[i] += dp[i-c]</td></tr>
+</table>
+
+<h2>2. Cách nhận diện DP</h2>
+<ul>
+<li>Có <strong>bài con chồng chéo</strong> (tính lại nhiều lần)</td>
+<li>Có <strong>cấu trúc tối ưu</strong> (đáp án lớn từ đáp án nhỏ)</li>
+<li>Có thể chia thành <strong>tiền tố</strong> (prefix) hoặc <strong>tổng</strong> (sum)</li>
+</ul>
+
+<h2>3. Bài tập tổng hợp</h2>
+<ol>
+<li>Fibonacci memoization (n ≤ 10^5)</li>
+<li>Leo thang nhảy 1, 2 hoặc 3 bậc</li>
+<li>LIS O(n^2) (n ≤ 5000)</li>
+<li>Đổi tiền số đồng ít nhất</li>
+</ol>
+
+<h2>4. Chuyển tiếp</h2>
+<p>Chương 15: <strong>DP nâng cao</strong> — DP trên khoảng (interval), DP bitmask, DP trên cây.</p>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Hoàn thành chương 14. Sang chương 15: DP nâng cao.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài tập tổng hợp DP cơ bản
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 15: Quy hoạch động nâng cao (6 bài)
+// ============================================================
+
+// --- Bài 15.1: DP trên khoảng (Interval DP) ---
+LESSONS["15.1"] = {
+  title: "Bài 15.1 — DP trên khoảng (Interval DP)",
+  objectives: [
+    "Hiểu DP trên khoảng: dp[l][r] cho đoạn từ l đến r",
+    "Bài toán: nhân ma trận / bọc thẻ",
+    "Transition: chia đoạn tại k"
+  ],
+  content: `
+<h1>DP trên khoảng (Interval DP)</h1>
+
+<h2>1. Đề bài</h2>
+<p>Cho n số trên hàng. Mỗi lần lấy hai số liền kề, cộng chúng, chi phí = tổng hai số. Tìm chi phí nhỏ nhất để gộp hết thành 1 số.</p>
+
+<h2>2. DP trạng thái</h2>
+<p><code>dp[l][r]</code> = chi phí nhỏ nhất để gộp đoạn từ l đến r thành 1 số.</p>
+
+<h2>3. Transition</h2>
+${code('cpp', `<span class="cmt">// dp[l][r] = min(dp[l][k] + dp[k+1][r] + cost(l, r))</span>
+<span class="cmt">// chia đoạn [l, r] thành [l, k] và [k+1, r], rồi gộp 2 phần</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> len = <span class="num">2</span>; len <= n; len++) {        <span class="cmt">// độ dài đoạn</span>
+    <span class="kw">for</span> (<span class="kw">int</span> l = <span class="num">1</span>; l + len - <span class="num">1</span> <= n; l++) {
+        <span class="kw">int</span> r = l + len - <span class="num">1</span>;
+        dp[l][r] = <span class="num">INF</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> k = l; k < r; k++) {
+            <span class="cmt">// chia tại k: [l, k] và [k+1, r]</span>
+            <span class="kw">long</span> <span class="kw">long</span> cost = dp[l][k] + dp[k + <span class="num">1</span>][r] + (prefix[r] - prefix[l - <span class="num">1</span>]);
+            dp[l][r] = <span class="fn">min</span>(dp[l][r], cost);
+        }
+    }
+}`)}
+
+<h2>4. Độ phức tạp</h2>
+<ul>
+<li>Trạng thái: O(n^2) khoảng</li>
+<li>Transition: O(n) cho mỗi khoảng → tổng O(n^3)</li>
+<li>n ≤ 400~500 là đủ cho O(n^3)</li>
+</ul>
+
+<h2>5. Biến thể</h2>
+<ul>
+<li>Nhân ma trận chain: dp[i][j] = số phép nhân ít nhất</li>
+<li>Bọc thẻ (Stone Merge): gộp dải thẻ, chi phí = tổng</li>
+<li>Palindrome partitioning: chia chuỗi thành các đoạn palindrome</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Luôn tính theo độ dài đoạn tăng dần (len từ 2 đến n)</li>
+<li>Dùng prefix sum để tính tổng đoạn O(1)</li>
+<li>Khởi tạo dp[l][l] = 0 (đoạn 1 phần tử không cần gộp)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+long long dp[505][505];
+long long prefix[505];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin >> n;
+    // Viết interval DP
+
+    return 0;
+}`
+};
+
+// --- Bài 15.2: DP bitmask (TSP / gán việc) ---
+LESSONS["15.2"] = {
+  title: "Bài 15.2 — DP bitmask (TSP)",
+  objectives: [
+    "Hiểu bitmask biểu diễn tập hợp đã dùng",
+    "DP bitmask: dp[mask][last] = chi phí tốt nhất",
+    "Bài toán TSP (du lịch công tác viên)"
+  ],
+  content: `
+<h1>DP bitmask (TSP / gán việc)</h1>
+
+<h2>1. Bitmask là gì?</h2>
+<p>Dùng số nguyên để biểu diễn tập hợp: bit i = 1 có nghĩa là phần tử i đã được chọn/dùng.</p>
+${code('cpp', `<span class="cmt">// mask = 5 (binary 101): đã dùng phần tử 0 và 2</span>
+<span class="kw">int</span> mask = <span class="num">0b101</span>;
+<span class="cmt">// Kiểm tra bit i: (mask >> i) & 1</span>
+<span class="cmt">// Bật bit i: mask | (1 << i)</span>
+<span class="cmt">// Tắt bit i: mask & ~(1 << i)</span>`)}
+
+<h2>2. DP bitmask cho TSP</h2>
+<p><code>dp[mask][last]</code> = chi phí nhỏ nhất để thăm các thành phố trong <code>mask</code>, kết thúc tại <code>last</code>.</p>
+${code('cpp', `<span class="cmt">// n thành phố, dist[i][j] = chi phí từ i đến j</span>
+<span class="kw">int</span> dp[<span class="num">1</span> << <span class="num">20</span>][<span class="num">20</span>];
+
+<span class="cmt">// Khởi tạo: chỉ thăm thành phố i, kết thúc tại i</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < n; i++) {
+    dp[<span class="num">1</span> << i][i] = <span class="num">0</span>;
+}
+
+<span class="cmt">// Duyệt mask tăng dần</span>
+<span class="kw">for</span> (<span class="kw">int</span> mask = <span class="num">1</span>; mask < (<span class="num">1</span> << n); mask++) {
+    <span class="kw">for</span> (<span class="kw">int</span> last = <span class="num">0</span>; last < n; last++) {
+        <span class="kw">if</span> (!(mask & (<span class="num">1</span> << last))) <span class="kw">continue</span>;  <span class="cmt">// last chưa trong mask</span>
+        <span class="kw">for</span> (<span class="kw">int</span> nxt = <span class="num">0</span>; nxt < n; nxt++) {
+            <span class="kw">if</span> (mask & (<span class="num">1</span> << nxt)) <span class="kw">continue</span>;  <span class="cmt">// nxt đã thăm</span>
+            <span class="kw">int</span> nmask = mask | (<span class="num">1</span> << nxt);
+            dp[nmask][nxt] = <span class="fn">min</span>(dp[nmask][nxt],
+                         dp[mask][last] + dist[last][nxt]);
+        }
+    }
+}
+
+// Đáp án: dp[(1<<n)-1][last] + dist[last][start]`)}
+
+<h2>3. Độ phức tạp</h2>
+<ul>
+<li>Trạng thái: O(2^n × n)</li>
+<li>Transition: O(n) → tổng O(2^n × n^2)</li>
+<li>n ≤ 20 là giới hạn thực tế</li>
+</ul>
+
+<h2>4. Ứng dụng</h2>
+<ul>
+<li>TSP: thăm hết thành phố, quay về điểm xuất発</li>
+<li>Gán việc (assignment): n công, n người, mỗi người 1 công</li>
+<li>Chọn subset thoả mãn điều kiện</li>
+</ul>
+
+<div class="callout bad">
+<b>Lưu ý</b>
+<ul>
+<li>2^20 ≈ 1 triệu trạng thái → nhớ ~40MB với mảng int[1<<20]</li>
+<li>n > 20 → không dùng bitmask, phải dùng khác (branch and bound, heuristics)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int n;
+int dist[20][20];
+int dp[1 << 20][20];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n;
+    // Viết DP bitmask TSP
+
+    return 0;
+}`
+};
+
+// --- Bài 15.3: DP trên cây ---
+LESSONS["15.3"] = {
+  title: "Bài 15.3 — DP trên cây",
+  objectives: [
+    "Hiểu DP trên cây: dp[u][0/1] cho gốc cây u",
+    "Bài toán: chọn nút tối đa/ tối thiểu (independent set)",
+    "Transition từ con lên cha"
+  ],
+  content: `
+<h1>DP trên cây</h1>
+
+<h2>1. Đề bài</h2>
+<p>Cho cây n nút. Chọn số nút nhiều nhất sao cho không hai nút nào kề nhau (Maximum Independent Set trên cây).</p>
+
+<h2>2. DP trạng thái</h2>
+<p>Duyệt DFS từ gốc. Mỗi nút u có 2 trạng thái:</p>
+<ul>
+<li><code>dp[u][0]</code>: không chọn u, kết quả tốt nhất của cây con gốc u</li>
+<li><code>dp[u][1]</code>: chọn u, kết quả tốt nhất của cây con gốc u</li>
+</ul>
+
+<h2>3. Transition</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">int</span> u, <span class="kw">int</span> p) {
+    dp[u][<span class="num">1</span>] = <span class="num">1</span>;   <span class="cmt">// chọn u: đếm u rồi</span>
+    dp[u][<span class="num">0</span>] = <span class="num">0</span>;   <span class="cmt">// không chọn u</span>
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+        <span class="kw">if</span> (v == p) <span class="kw">continue</span>;
+        <span class="fn">dfs</span>(v, u);
+        <span class="cmt">// Nếu chọn u → không thể chọn v (v kề u)</span>
+        dp[u][<span class="num">1</span>] += dp[v][<span class="num">0</span>];
+        <span class="cmt">// Nếu không chọn u → v có thể chọn hoặc không, lấy max</span>
+        dp[u][<span class="num">0</span>] += <span class="fn">max</span>(dp[v][<span class="num">0</span>], dp[v][<span class="num">1</span>]);
+    }
+}
+
+// Đáp án = max(dp[root][0], dp[root][1])`)}
+
+<h2>4. Độ phức tạp</h2>
+<ul>
+<li>Mỗi nút được thăm 1 lần, mỗi cạnh xét 2 lần → O(n)</li>
+<li>Rất hiệu quả so với bitmask (O(2^n))</li>
+</ul>
+
+<h2>5. Biến thể</h2>
+<ul>
+<li>Chọn nút sao cho tổng trọng số lớn nhất</li>
+<li>Định vị trạm xăng trên cây (dominating set trên cây)</li>
+<li>Tô màu cây ít màu nhất</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>DP trên cây luôn qua DFS + truyền tham số cha (p) để tránh quay ngược</li>
+<li>dp[u][0/1] là pattern phổ biến nhất</li>
+<li>Cây không có cycle → không cần mảng visited riêng, dùng p</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int n;
+vector&lt;int&gt; adj[100005];
+int dp[100005][2];
+
+void dfs(int u, int p) {
+    // Viết DP trên cây
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n;
+    for (int i = 1; i < n; i++) {
+        int u, v; cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    dfs(1, 0);
+    cout << max(dp[1][0], dp[1][1]) << endl;
+    return 0;
+}`
+};
+
+// --- Bài 15.4: LCS (chuỗi con chung dài nhất) ---
+LESSONS["15.4"] = {
+  title: "Bài 15.4 — Chuỗi con chung dài nhất (LCS)",
+  objectives: [
+    "DP hai xâu: dp[i][j] cho prefix xâu 1 đến i và xâu 2 đến j",
+    "Transition: bằng → +1, khác → max",
+    "Ứng dụng: so sánh xâu, diff"
+  ],
+  content: `
+<h1>Longest Common Subsequence (LCS)</h1>
+
+<h2>1. Đề bài</h2>
+<p>Cho hai xâu A và B. Tìm độ dài của chuỗi con (không nhất thiết liên tiếp) chung dài nhất của A và B.</p>
+
+<h2>2. DP trạng thái &amp; transition</h2>
+<p><code>dp[i][j]</code> = LCS của A[1..i] và B[1..j].</p>
+${code('cpp', `<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j <= m; j++) {
+        <span class="kw">if</span> (A[i] == B[j]) {
+            <span class="cmt">// ký tự cuối giống nhau → lấy LCS trước đó + 1</span>
+            dp[i][j] = dp[i - <span class="num">1</span>][j - <span class="num">1</span>] + <span class="num">1</span>;
+        } <span class="kw">else</span> {
+            <span class="cmt">// khác → bỏ ký tự cuối của A hoặc của B, lấy max</span>
+            dp[i][j] = <span class="fn">max</span>(dp[i - <span class="num">1</span>][j], dp[i][j - <span class="num">1</span>]);
+        }
+    }
+}`)}
+
+<h2>3. Ví dụ</h2>
+<ul>
+<li>A = "ABCBDAB", B = "BDCABA" → LCS = "BCBA" (độ dài 4)</li>
+<li>A = "ABC", B = "DEF" → LCS = "" (độ dài 0)</li>
+</ul>
+
+<h2>4. Độ phức tạp</h2>
+<ul>
+<li>Thời gian: O(n × m)</li>
+<li>Bộ nhớ: O(n × m) → có thể tối ưu O(min(n, m)) nếu chỉ cần độ dài</li>
+</ul>
+
+<h2>5. Biến thể</h2>
+<ul>
+<li>Edit distance (Levenshtein): thêm thao tác thay thế, xóa, chèn</li>
+<li>Longest Common Substring (liên tiếp): reset về 0 khi khác</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>dp[0][*] = dp[*][0] = 0 (xâu rỗng → LCS = 0)</li>
+<li>1-indexed xâu để tránh kiểm tra i-1 < 0</li>
+<li>Lưu mảng prev để khôi phục xâu LCS thực tế</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+int dp[1005][1005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    string A, B;
+    cin >> A >> B;
+    // Viết LCS
+
+    return 0;
+}`
+};
+
+// --- Bài 15.5: Knapsack (túi đồ) ---
+LESSONS["15.5"] = {
+  title: "Bài 15.5 — Túi đồ (Knapsack)",
+  objectives: [
+    "0/1 Knapsack: dp[i][w] = giá trị lớn nhất với i món đầu, trọng lượng w",
+    "Transition: chọn hoặc không chọn món i",
+    "Tối ưu bộ nhớ O(W)"
+  ],
+  content: `
+<h1>Túi đồ (Knapsack)</h1>
+
+<h2>1. Đề bài</h2>
+<p>Có n món đồ, món i có trọng lượng w[i] và giá trị v[i]. Túi chứa được trọng lượng tối đa W. Chọn món để tổng giá trị lớn nhất, không vượt trọng lượng.</p>
+
+<h2>2. DP trạng thái &amp; transition</h2>
+${code('cpp', `<span class="cmt">// dp[i][w] = giá trị lớn nhất dùng i món đầu, trọng lượng w</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> weight = <span class="num">0</span>; weight <= W; weight++) {
+        <span class="cmt">// Không chọn món i:</span>
+        dp[i][weight] = dp[i - <span class="num">1</span>][weight];
+        <span class="cmt">// Chọn món i (nếu đủ chỗ):</span>
+        <span class="kw">if</span> (weight >= w[i]) {
+            dp[i][weight] = <span class="fn">max</span>(dp[i][weight],
+                             dp[i - <span class="num">1</span>][weight - w[i]] + v[i]);
+        }
+    }
+}`)}
+
+<h2>3. Tối ưu bộ nhớ O(W)</h2>
+${code('cpp', `<span class="cmt">// Dùng 1 mảng, duyệt weight ngược để không dùng lại món</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> weight = W; weight >= w[i]; weight--) {
+        dp[weight] = <span class="fn">max</span>(dp[weight], dp[weight - w[i]] + v[i]);
+    }
+}`)}
+
+<h2>4. Biến thể</h2>
+<ul>
+<li>Unbounded knapsack: mỗi món dùng được nhiều lần → duyệt weight tăng dần</li>
+<li>Fractional knapsack: thể tích chia được → tham lam (sort theo v/w)</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>0/1 knapsack: duyệt weight <strong>ngược</strong> (từ W về w[i])</li>
+<li>Unbounded: duyệt weight <strong>thăng</strong></li>
+<li>W lớn (10^9) → không dùng DP, phải dùng khác</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int dp[1005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, W; cin >> n >> W;
+    // Viết knapsack
+
+    return 0;
+}`
+};
+
+// --- Bài 15.6: Tổng kết chương 15 ---
+LESSONS["15.6"] = {
+  title: "Bài 15.6 — Tổng kết chương 15",
+  objectives: [
+    "Ôn tập DP nâng cao",
+    "Nhận diện pattern DP: khoảng, bitmask, cây, hai xâu, túi đồ",
+    "Bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 15: Quy hoạch động nâng cao</h1>
+
+<h2>1. Bảng tổng kết</h2>
+<table>
+<tr><th>Kỹ thuật</th><th>Trạng thái</th><th>Độ phức tạp</th><th>n giới hạn</th></tr>
+<tr><td>Interval DP</td><td>dp[l][r]</td><td>O(n^3)</td><td>~400</td></tr>
+<tr><td>DP bitmask</td><td>dp[mask][last]</td><td>O(2^n × n^2)</td><td>~20</td></tr>
+<tr><td>DP trên cây</td><td>dp[u][0/1]</td><td>O(n)</td><td>~10^5</td></tr>
+<tr><td>LCS</td><td>dp[i][j]</td><td>O(n × m)</td><td>~1000</td></tr>
+<tr><td>Knapsack</td><td>dp[w]</td><td>O(n × W)</td><td>W ~ 10^3-10^4</td></tr>
+</table>
+
+<h2>2. Cách nhận diện DP nâng cao</h2>
+<ul>
+<li><strong>Khoảng</strong>: bài toán trên đoạn, chia tại điểm giữa → interval DP</li>
+<li><strong>Tập hợp nhỏ</strong>: n ≤ 20, chọn/xét subset → bitmask DP</li>
+<li><strong>Cây</strong>: dfs từ gốc, trạng thái chọn/không chọn → tree DP</li>
+<li><strong>Hai xâu</strong>: prefix của 2 xâu → LCS / edit distance</li>
+<li><strong>Tối đa với trọng lượng</strong>: túi đồ → knapsack</li>
+</ul>
+
+<h2>3. Bài tập tổng hợp</h2>
+<ol>
+<li>Interval DP: gộp dải thẻ chi phí nhỏ nhất</li>
+<li>Bitmask: TSP n thành phố</li>
+<li>Tree DP: independent set trên cây</li>
+<li>LCS của hai xâu</li>
+<li>0/1 Knapsack</li>
+</ol>
+
+<h2>4. Chuyển tiếp</h2>
+<p>Chương 16: <strong>Đồ thị</strong> — Dijkstra, Floyd-Warshall, Prim, Kruskal, topological sort, strongly connected components.</p>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Hoàn thành chương 15. Sang chương 16: Đồ thị.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài tập tổng hợp DP nâng cao
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 16: Đồ thị (6 bài)
+// ============================================================
+
+// --- Bài 16.1: Giới thiệu đồ thị & DFS/BFS ---
+LESSONS["16.1"] = {
+  title: "Bài 16.1 — Giới thiệu đồ thị: biểu diễn, DFS, BFS",
+  objectives: [
+    "Hiểu đồ thị: đỉnh, cạnh, hướng/vô hướng, trọng số",
+    "Biểu diễn: danh sách kề và ma trận kề",
+    "DFS và BFS trên đồ thị"
+  ],
+  content: `
+<h1>Đồ thị: biểu diễn, DFS, BFS</h1>
+
+<h2>1. Đồ thị là gì?</h2>
+<p>Đồ thị G = (V, E) gồm tập đỉnh V và tập cạnh E.</p>
+<ul>
+<li><strong>Vô hướng</strong>: cạnh u-v đi được cả 2 hướng</li>
+<li><strong>Có hướng</strong>: cạnh u→v chỉ đi một chiều</li>
+<li><strong>Có trọng số</strong>: mỗi cạnh có trọng số w (khoảng cách, chi phí...)</li>
+</ul>
+
+<h2>2. Biểu diễn đồ thị</h2>
+<h3>Danh sách kề (Adjacency List)</h3>
+${code('cpp', `<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; adj[<span class="num">100005</span>];  <span class="cmt">// adj[u] chứa các đỉnh kề u</span>
+<span class="cmt">// Thêm cạnh u-v: adj[u].push_back(v); adj[v].push_back(u); (vô hướng)</span>`)}
+
+<h3>Ma trận kề</h3>
+${code('cpp', `<span class="kw">int</span> adj[<span class="num">505</span>][<span class="num">505</span>];  <span class="cmt">// adj[u][v] = 1 nếu có cạnh, 0 nếu không</span>
+<span class="cmt">// Dùng khi n nhỏ (≤500), tra cứu O(1)</span>`)}
+
+<table>
+<tr><th></th><th>Danh sách kề</th><th>Ma trận kề</th></tr>
+<tr><td>Bộ nhớ</td><td>O(V + E)</td><td>O(V^2)</td></tr>
+<tr><td>Duyệt kề u</td><td>O(deg(u))</td><td>O(V)</td></tr>
+<tr><td>Tra cứu cạnh u-v</td><td>O(deg(u))</td><td>O(1)</td></tr>
+</table>
+
+<h2>3. DFS trên đồ thị</h2>
+${code('cpp', `<span class="kw">bool</span> visited[<span class="num">100005</span>];
+
+<span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">int</span> u) {
+    visited[u] = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+        <span class="kw">if</span> (!visited[v]) <span class="fn">dfs</span>(v);
+    }
+}`)}
+
+<h2>4. BFS trên đồ thị</h2>
+${code('cpp', `<span class="kw">queue</span>&lt;<span class="kw">int</span>&gt; q;
+<span class="kw">int</span> dist[<span class="num">100005</span>];
+
+<span class="kw">void</span> <span class="fn">bfs</span>(<span class="kw">int</span> start) {
+    q.push(start);
+    dist[start] = <span class="num">0</span>;
+    visited[start] = <span class="kw">true</span>;
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">int</span> u = q.front(); q.pop();
+        <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+            <span class="kw">if</span> (!visited[v]) {
+                visited[v] = <span class="kw">true</span>;
+                dist[v] = dist[u] + <span class="num">1</span>;
+                q.push(v);
+            }
+        }
+    }
+}`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>DFS: dùng để kiểm tra liên thông, tìm cycle, topological sort</li>
+<li>BFS: đường đi ngắn nhất trên đồ thị vô trọng số</li>
+<li>Đồ thị có nhiều thành phần liên thông: gọi DFS/BFS từ mỗi đỉnh chưa thăm</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+vector&lt;int&gt; adj[100005];
+bool visited[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m; cin >> n >> m;
+    for (int i = 0; i < m; i++) {
+        int u, v; cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    // DFS/BFS từ đỉnh 1
+
+    return 0;
+}`
+};
+
+// --- Bài 16.2: Dijkstra (đường đi ngắn nhất) ---
+LESSONS["16.2"] = {
+  title: "Bài 16.2 — Dijkstra: đường đi ngắn nhất (có trọng số)",
+  objectives: [
+    "Hiểu Dijkstra trên đồ thị có trọng số không âm",
+    "Dùng priority_queue để tối ưu",
+    "Độ phức tạp O((V+E) log V)"
+  ],
+  content: `
+<h1>Dijkstra</h1>
+
+<h2>1. Đề bài</h2>
+<p>Đồ thị có trọng số không âm. Tìm đường đi ngắn nhất từ đỉnh nguồn s đến tất cả các đỉnh khác.</p>
+
+<h2>2. Code Dijkstra</h2>
+${code('cpp', `<span class="kw">typedef</span> <span class="kw">pair</span>&lt;<span class="kw">long</span> <span class="kw">long</span>, <span class="kw">int</span>&gt; pli;  <span class="cmt">// (khoảng cách, đỉnh)</span>
+<span class="kw">const</span> <span class="kw">long</span> <span class="kw">long</span> INF = <span class="num">1e18</span>;
+
+<span class="kw">void</span> <span class="fn">dijkstra</span>(<span class="kw">int</span> s, <span class="kw">int</span> n) {
+    <span class="kw">vector</span>&lt;<span class="kw">long</span> <span class="kw">long</span>&gt; dist(n + <span class="num">1</span>, INF);
+    <span class="kw">priority</span>_<span class="kw">queue</span>&lt;pli, <span class="kw">vector</span>&lt;pli&gt;, <span class="kw">greater</span>&lt;pli&gt;&gt; pq;
+
+    dist[s] = <span class="num">0</span>;
+    pq.push({<span class="num">0</span>, s});
+
+    <span class="kw">while</span> (!pq.empty()) {
+        <span class="kw">auto</span> [d, u] = pq.top(); pq.pop();
+        <span class="kw">if</span> (d > dist[u]) <span class="kw">continue</span>;  <span class="cmt">// bài lỗi thời, bỏ qua</span>
+        <span class="kw">for</span> (<span class="kw">auto</span> [v, w] : adj[u]) {
+            <span class="kw">if</span> (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+}`)}
+
+<h2>3. Lưu ý</h2>
+<ul>
+<li>Chỉ dùng khi <strong>trọng số không âm</strong> (có trọng số âm → Bellman-Ford)</li>
+<li>Dùng <code>priority_queue</code> với <code>greater</code> để lấy đỉnh có khoảng cách nhỏ nhất</li>
+<li>Kiểm tra <code>d > dist[u]</code> để bỏ qua entry cũ trong heap</li>
+</ul>
+
+<h2>4. Biến thể</h2>
+<ul>
+<li>Đường đi ngắn nhất từ s đến t: dừng khi pop t</li>
+<li>Đường đi ngắn nhất giữa mọi cặp: Floyd-Warshall (chương sau)</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>adj[u] lưu <code>pair&lt;int, int&gt;</code> = (đỉnh kề, trọng số)</li>
+<li>INF lớn enough: 1e18 với long long</li>
+<li>Đồ thị không liên thông → một số đỉnh dist = INF</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+typedef pair&lt;long long, int&gt; pli;
+vector&lt;pair&lt;int, int&gt;&gt; adj[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m, s; cin >> n >> m >> s;
+    for (int i = 0; i < m; i++) {
+        int u, v, w; cin >> u >> v >> w;
+        adj[u].push_back({v, w});
+    }
+    // Dijkstra từ s
+
+    return 0;
+}`
+};
+
+// --- Bài 16.3: Floyd-Warshall (mọi cặp) ---
+LESSONS["16.3"] = {
+  title: "Bài 16.3 — Floyd-Warshall: đường đi ngắn nhất mọi cặp",
+  objectives: [
+    "Hiểu Floyd-Warshall: dp[k][i][j] qua đỉnh trung gian k",
+    "Triple loop O(n^3)",
+    "Phát hiện chu trình âm"
+  ],
+  content: `
+<h1>Floyd-Warshall</h1>
+
+<h2>1. Đề bài</h2>
+<p>Tìm đường đi ngắn nhất giữa <strong>mọi cặp</strong> đỉnh trong đồ thị có trọng số (có thể âm, không có chu trình âm).</p>
+
+<h2>2. Code</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> dist[<span class="num">505</span>][<span class="num">505</span>];
+
+<span class="cmt">// Khởi tạo: dist[i][j] = trọng số cạnh i-j, INF nếu không có cạnh, dist[i][i] = 0</span>
+
+<span class="kw">for</span> (<span class="kw">int</span> k = <span class="num">1</span>; k <= n; k++) {        <span class="cmt">// đỉnh trung gian</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) {
+        <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j <= n; j++) {
+            <span class="kw">if</span> (dist[i][k] < INF &amp;&amp; dist[k][j] < INF) {
+                dist[i][j] = <span class="fn">min</span>(dist[i][j], dist[i][k] + dist[k][j]);
+            }
+        }
+    }
+}`)}
+
+<h2>3. Độ phức tạp</h2>
+<ul>
+<li>O(n^3) thời gian, O(n^2) bộ nhớ</li>
+<li>n ≤ 400~500 là giới hạn thực tế</li>
+</ul>
+
+<h2>4. Phát hiện chu trình âm</h2>
+<p>Sau Floyd, nếu <code>dist[i][i] < 0</code> → có chu trình âm đi qua i.</p>
+
+<h2>5. So sánh Dijkstra vs Floyd</h2>
+<table>
+<tr><th></th><th>Dijkstra</th><th>Floyd-Warshall</th></tr>
+<tr><td>Từ nguồn</td><td>1 đỉnh</td><td>Mọi cặp</td></tr>
+<tr><td>Trọng số âm</td><td>Không</td><td>Có (không chu trình âm)</td></tr>
+<tr><td>Độ phức tạp</td><td>O((V+E) log V)</td><td>O(V^3)</td></tr>
+<tr><td>n giới hạn</td><td>~10^5</td><td>~400</td></tr>
+</table>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Floyd ngắn, dễ ghi nhớ, dùng khi n nhỏ và cần mọi cặp</li>
+<li>Khởi tạo dist[i][i] = 0, dist[i][j] = INF nếu i≠j không có cạnh trực tiếp</li>
+<li>Kiểm tra tràn: dist[i][k] + dist[k][j] có thể vượt INF → kiểm tra < INF trước khi cộng</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+long long dist[505][505];
+const long long INF = 1e18;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m; cin >> n >> m;
+    // Khởi tạo dist, chạy Floyd-Warshall
+
+    return 0;
+}`
+};
+
+// --- Bài 16.4: Prim & Kruskal (cây khung nhỏ nhất) ---
+LESSONS["16.4"] = {
+  title: "Bài 16.4 — Prim & Kruskal: cây khung nhỏ nhất (MST)",
+  objectives: [
+    "Hiểu MST: nối hết đỉnh, tổng trọng số nhỏ nhất",
+    "Prim: O(E log V) với priority_queue",
+    "Kruskal: O(E log E) với DSU (disjoint set union)"
+  ],
+  content: `
+<h1>Cây khung nhỏ nhất (MST)</h1>
+
+<h2>1. Đề bài</h2>
+<p>Đồ thị liên thông có trọng số. Chọn n-1 cạnh để nối tất cả n đỉnh, tổng trọng số nhỏ nhất, không tạo chu trình.</p>
+
+<h2>2. Kruskal (dùng DSU)</h2>
+${code('cpp', `<span class="kw">struct</span> Edge {
+    <span class="kw">int</span> u, v, w;
+    <span class="kw">bool</span> <span class="kw">operator</span>&lt;(<span class="kw">const</span> Edge&amp; o) <span class="kw">const</span> { <span class="kw">return</span> w < o.w; }
+};
+
+<span class="kw">int</span> parent[<span class="num">100005</span>];
+<span class="kw">int</span> <span class="fn">find</span>(<span class="kw">int</span> x) { <span class="kw">return</span> parent[x] == x ? x : parent[x] = <span class="fn">find</span>(parent[x]); }
+<span class="kw">bool</span> <span class="fn">unite</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    a = <span class="fn">find</span>(a); b = <span class="fn">find</span>(b);
+    <span class="kw">if</span> (a == b) <span class="kw">return</span> <span class="kw">false</span>;
+    parent[a] = b;
+    <span class="kw">return</span> <span class="kw">true</span>;
+}
+
+<span class="kw">long</span> <span class="kw">long</span> <span class="fn">kruskal</span>(<span class="kw">vector</span>&lt;Edge&gt;&amp; edges, <span class="kw">int</span> n) {
+    <span class="kw">sort</span>(edges.begin(), edges.end());  <span class="cmt">// theo trọng số tăng dần</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= n; i++) parent[i] = i;
+    <span class="kw">long</span> <span class="kw">long</span> total = <span class="num">0</span>;
+    <span class="kw">for</span> (auto [u, v, w] : edges) {
+        <span class="kw">if</span> (<span class="fn">unite</span>(u, v)) total += w;
+    }
+    <span class="kw">return</span> total;
+}`)}
+
+<h2>3. Prim (dùng priority_queue)</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">prim</span>(<span class="kw">int</span> start, <span class="kw">int</span> n) {
+    <span class="kw">priority</span>_<span class="kw">queue</span>&lt;pli, <span class="kw">vector</span>&lt;pli&gt;, <span class="kw">greater</span>&lt;pli&gt;&gt; pq;
+    <span class="kw">vector</span>&lt;<span class="kw">bool</span>&gt; inMST(n + <span class="num">1</span>, <span class="kw">false</span>);
+    pq.push({<span class="num">0</span>, start});
+    <span class="kw">long</span> <span class="kw">long</span> total = <span class="num">0</span>;
+
+    <span class="kw">while</span> (!pq.empty()) {
+        <span class="kw">auto</span> [w, u] = pq.top(); pq.pop();
+        <span class="kw">if</span> (inMST[u]) <span class="kw">continue</span>;
+        inMST[u] = <span class="kw">true</span>;
+        total += w;
+        <span class="kw">for</span> (auto [v, weight] : adj[u]) {
+            <span class="kw">if</span> (!inMST[v]) pq.push({weight, v});
+        }
+    }
+    <span class="kw">return</span> total;
+}`)}
+
+<h2>4. So sánh</h2>
+<table>
+<tr><th></th><th>Kruskal</th><th>Prim</th></tr>
+<tr><td>Cấu trúc</td><td>DSU + sort cạnh</td><td>Priority queue + đỉnh</td></tr>
+<tr><td>Độ phức tạp</td><td>O(E log E)</td><td>O(E log V)</td></tr>
+<tr><td>Dễ viết</td><td>Rất dễ (nếu có DSU)</td><td>Trung bình</td></tr>
+</table>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Kruskal: dễ viết hơn, phổ biến hơn trong thi</li>
+<li>Prim: tốt hơn khi đồ thị đặc dense (nhiều cạnh)</li>
+<li>MST kết quả không nhất định duy nhất, nhưng tổng trọng số là duy nhất</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Edge { int u, v, w; };
+int parent[100005];
+int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m; cin >> n >> m;
+    vector&lt;Edge&gt; edges(m);
+    for (int i = 0; i < m; i++) cin >> edges[i].u >> edges[i].v >> edges[i].w;
+    // Viết Kruskal
+
+    return 0;
+}`
+};
+
+// --- Bài 16.5: Topological Sort & SCC ---
+LESSONS["16.5"] = {
+  title: "Bài 16.5 — Topological Sort & Strongly Connected Components",
+  objectives: [
+    "Topological sort trên DAG (đồ thị vô chu trình)",
+    "Kahn's algorithm (BFS) và DFS-based",
+    "SCC: Kosaraju hoặc Tarjan"
+  ],
+  content: `
+<h1>Topological Sort & SCC</h1>
+
+<h2>1. Topological Sort</h2>
+<p>Xếp đỉnh của DAG sao cho mọi cạnh u→v có u đứng trước v. Dùng để lập lịch công việc có phụ thuộc.</p>
+
+<h2>2. Kahn's algorithm (BFS)</h2>
+${code('cpp', `<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; <span class="fn">topoSort</span>(<span class="kw">int</span> n) {
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; indeg(n + <span class="num">1</span>, <span class="num">0</span>);
+    <span class="kw">for</span> (<span class="kw">int</span> u = <span class="num">1</span>; u <= n; u++)
+        <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) indeg[v]++;
+
+    <span class="kw">queue</span>&lt;<span class="kw">int</span>&gt; q;
+    <span class="kw">for</span> (<span class="kw">int</span> u = <span class="num">1</span>; u <= n; u++)
+        <span class="kw">if</span> (indeg[u] == <span class="num">0</span>) q.push(u);
+
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; order;
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">int</span> u = q.front(); q.pop();
+        order.push_back(u);
+        <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+            <span class="kw">if</span> (--indeg[v] == <span class="num">0</span>) q.push(v);
+        }
+    }
+    <span class="kw">return</span> order;  <span class="cmt">// nếu order.size() != n → có chu trình</span>
+}`)}
+
+<h2>3. Strongly Connected Components (SCC)</h2>
+<p>SCC = tập hợp đỉnh mà mọi cặp đều đi luyến nhau (đồ thị có hướng).</p>
+
+${code('cpp', `<span class="cmt">// Kosaraju: 2 lần DFS</span>
+<span class="cmt">// 1. DFS trên đồ thị gốc, ghi lại thứ tự ra (post-order)</span>
+<span class="cmt">// 2. DFS trên đồ thị ngược theo thứ tự ra ngược → mỗi cây là 1 SCC</span>`)}
+
+<h2>4. Ứng dụng</h2>
+<ul>
+<li>Topological sort: lập lịch, chuẩn hóa đánh giá công thức</li>
+<li>SCC: rút gọn đồ thị thành DAG của các SCC (component graph)</li>
+<li>2-SAT: giải bằng SCC</li>
+</ul>
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Kahn's algorithm dễ hơn DFS-based topological sort</li>
+<li>Nếu topo sort không lấy hết n đỉnh → đồ thị có chu trình</li>
+<li>SCC dùng Kosaraju dễ ghi nhớ hơn Tarjan</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+vector&lt;int&gt; adj[100005];
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m; cin >> n >> m;
+    for (int i = 0; i < m; i++) {
+        int u, v; cin >> u >> v;
+        adj[u].push_back(v);
+    }
+    // Topological sort (Kahn)
+
+    return 0;
+}`
+};
+
+// --- Bài 16.6: Tổng kết chương 16 ---
+LESSONS["16.6"] = {
+  title: "Bài 16.6 — Tổng kết chương 16",
+  objectives: [
+    "Ôn tập biểu diễn, DFS/BFS, Dijkstra, Floyd, MST, topo sort, SCC",
+    "Nhận diện bài toán đồ thị",
+    "Bài tập tổng hợp"
+  ],
+  content: `
+<h1>Tổng kết chương 16: Đồ thị</h1>
+
+<h2>1. Bảng tổng kết</h2>
+<table>
+<tr><th>Kỹ thuật</th><th>Ứng dụng</th><th>Độ phức tạp</th></tr>
+<tr><td>DFS/BFS</td><td>Duyệt, liên thông, đường ngắn nhất (unweighted)</td><td>O(V + E)</td></tr>
+<tr><td>Dijkstra</td><td>Đường ngắn nhất 1 nguồn, trọng số không âm</td><td>O((V+E) log V)</td></tr>
+<tr><td>Floyd-Warshall</td><td>Đường ngắn nhất mọi cặp</td><td>O(V^3)</td></tr>
+<tr><td>Kruskal / Prim</td><td>Cây khung nhỏ nhất</td><td>O(E log E) / O(E log V)</td></tr>
+<tr><td>Topological sort</td><td>Lập lịch DAG, phát hiện chu trình</td><td>O(V + E)</td></tr>
+<tr><td>SCC</td><td>Trung lập fortemente liên thông</td><td>O(V + E)</td></tr>
+</table>
+
+<h2>2. Cách nhận diện bài đồ thị</h2>
+<ul>
+<li><strong>Đường đi ngắn nhất + trọng số không âm</strong> → Dijkstra</li>
+<li><strong>Đường đi ngắn nhất mọi cặp + n nhỏ</strong> → Floyd</li>
+<li><strong>N nối tất cả, tổng trọng số nhỏ nhất</strong> → Kruskal/Prim</li>
+<li><strong>Công việc có thứ tự phải làm trước</strong> → Topological sort</li>
+<li><strong>Nhóm đỉnh đi luyến nhau</strong> → SCC</li>
+</ul>
+
+<h2>3. Bài tập tổng hợp</h2>
+<ol>
+<li>DFS/BFS từ đỉnh 1, in khoảng cách tới các đỉnh (BFS unweighted)</li>
+<li>Dijkstra từ nguồn s đến t</li>
+<li>Kruskal tìm MST tổng trọng số</li>
+<li>Topological sort n công việc có phụ thuộc</li>
+</ol>
+
+<h2>4. Chuyển tiếp</h2>
+<p>Chương 17: <strong>Hình học &amp; số học</strong> — tích vectơ, tích lũy, UCLN/BCNN, số nguyên tố, hiệu chính phương, CRT.</p>
+
+<div class="callout good">
+<b>Chúc mừng!</b>
+Hoàn thành chương 16. Sang chương 17 (chương cuối): Hình học &amp; số học.
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Bài tập tổng hợp đồ thị
+
+    return 0;
+}`
+};
+
+// ============================================================
+// CHƯƠNG 17: Hình học & Số học (6 bài) — Chương cuối
+// ============================================================
+
+// --- Bài 17.1: Số học cơ bản: UCLN, BCNN, sieve ---
+LESSONS["17.1"] = {
+  title: "Bài 17.1 — Số học cơ bản: UCLN, BCNN, sàng Eratosthenes",
+  objectives: [
+    "UCLN bằng thuật toán Oclid, BCNN = a*b / UCLN",
+    "Sàng Eratosthenes để tìm số nguyên tố",
+    "Kiểm tra nguyên tố O(sqrt(n))"
+  ],
+  content: `
+<h1>Số học cơ bản</h1>
+
+<h2>1. UCLN (Greatest Common Divisor)</h2>
+${code('cpp', `<span class="kw">int</span> <span class="fn">gcd</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">while</span> (b) {
+        <span class="kw">int</span> tmp = a % b;
+        a = b;
+        b = tmp;
+    }
+    <span class="kw">return</span> a;
+}`)}
+
+<h2>2. BCNN (Least Common Multiple)</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">lcm</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> b) {
+    <span class="kw">return</span> a / <span class="fn">gcd</span>(a, b) * b;  <span class="cmt">// chia trước để tránh tràn</span>
+}`)}
+
+<h2>3. Sàng Eratosthenes</h2>
+${code('cpp', `<span class="kw">bool</span> isPrime[<span class="num">1000005</span>];
+
+<span class="kw">void</span> <span class="fn">sieve</span>(<span class="kw">int</span> n) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i <= n; i++) isPrime[i] = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i * i <= n; i++) {
+        <span class="kw">if</span> (isPrime[i]) {
+            <span class="kw">for</span> (<span class="kw">int</span> j = i * i; j <= n; j += i)
+                isPrime[j] = <span class="kw">false</span>;
+        }
+    }
+}`)}
+
+<h2>4. Kiểm tra nguyên tố O(sqrt(n))</h2>
+${code('cpp', `<span class="kw">bool</span> <span class="fn">isPrime</span>(<span class="kw">long</span> <span class="kw">long</span> n) {
+    <span class="kw">if</span> (n < <span class="num">2</span>) <span class="kw">return</span> <span class="kw">false</span>;
+    <span class="kw">for</span> (<span class="kw">long</span> <span class="kw">long</span> i = <span class="num">2</span>; i * i <= n; i++)
+        <span class="kw">if</span> (n % i == <span class="num">0</span>) <span class="kw">return</span> <span class="kw">false</span>;
+    <span class="kw">return</span> <span class="kw">true</span>;
+}`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>UCLN: dùng std::gcd (C++17) hoặc viết thủ công như trên</li>
+<li>BCNN: chia a/gcd(a,b) trước rồi nhân b, tránh tràn số</li>
+<li>Sàng: n ≤ 10^7 là giới hạn thực tế trong 1 giây</li>
+<li>Kiểm tra nguyên tố lẻ: O(sqrt(n)) đủ khi n ≤ 10^9</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int gcd(int a, int b) { return b ? gcd(b, a % b) : a; }
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int a, b; cin >> a >> b;
+    cout << "UCLN: " << gcd(a, b) << endl;
+    cout << "BCNN: " << (long long)a / gcd(a, b) * b << endl;
+    return 0;
+}
+`
+};
+
+// --- Bài 17.2: Số học: hiệu chính phương, CRT, phân tích ---
+LESSONS["17.2"] = {
+  title: "Bài 17.2 — Hiệu chính phương, CRT, phân tích thừa số",
+  objectives: [
+    "Hiệu chính phương: a^2 - b^2 = (a-b)(a+b)",
+    "Chinese Remainder Theorem (CRT) cơ bản",
+    "Phân tích thừa số nguyên tố"
+  ],
+  content: `
+<h1>Hiệu chính phương & CRT & phân tích</h1>
+
+<h2>1. Hiệu chính phương</h2>
+<p>$a^2 - b^2 = (a-b)(a+b)$. Dùng để phân tích số hoặc giải phương trình.</p>
+${code('cpp', `<span class="cmt">// Tìm số cặp (a, b) sao cho a^2 - b^2 = n</span>
+<span class="cmt">// (a-b)(a+b) = n → duyệt các ước của n</span>`)}
+
+<h2>2. Chinese Remainder Theorem (CRT)</h2>
+<p>Tìm x sao cho:</p>
+<ul>
+<li>$x \equiv a_1 \pmod{n_1}$</li>
+<li>$x \equiv a_2 \pmod{n_2}$</li>
+<li>...</li>
+</ul>
+<p>Với $n_i$ đôi một Coprime, có nghiệm duy nhất modulo $n_1 \times n_2 \times \dots$</p>
+${code('cpp', `<span class="cmt">// CRT cơ bản cho 2 congruences (n1, n2 coprime)</span>
+<span class="kw">long</span> <span class="kw">long</span> <span class="fn">extgcd</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> b,
+                    <span class="kw">long</span> <span class="kw">long</span> &amp;x, <span class="kw">long</span> <span class="kw">long</span> &amp;y) {
+    <span class="kw">if</span> (b == <span class="num">0</span>) { x = <span class="num">1</span>; y = <span class="num">0</span>; <span class="kw">return</span> a; }
+    <span class="kw">long</span> <span class="kw">long</span> x1, y1;
+    <span class="kw">long</span> <span class="kw">long</span> g = <span class="fn">extgcd</span>(b, a % b, x1, y1);
+    x = y1; y = x1 - (a / b) * y1;
+    <span class="kw">return</span> g;
+}`)}
+
+<h2>3. Phân tích thừa số nguyên tố</h2>
+${code('cpp', `<span class="kw">void</span> <span class="fn">factorize</span>(<span class="kw">long</span> <span class="kw">long</span> n) {
+    <span class="kw">for</span> (<span class="kw">long</span> <span class="kw">long</span> i = <span class="num">2</span>; i * i <= n; i++) {
+        <span class="kw">while</span> (n % i == <span class="num">0</span>) {
+            <span class="kw">cout</span> &lt;&lt; i &lt;&lt; " ";
+            n /= i;
+        }
+    }
+    <span class="kw">if</span> (n > <span class="num">1</span>) <span class="kw">cout</span> &lt;&lt; n;  <span class="cmt">// n là số nguyên tố lớn nhất còn lại</span>
+}`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Hiệu chính phương dùng trong bài "tìm số cặp" hoặc "kiểm tra số chính phương"</li>
+<li>CRT: cần n_i đôi một coprime, không thì dùng general CRT</li>
+<li>Phân tích: chỉ duyệt đến sqrt(n), n > 1 sau khi duyệt là nguyên tố</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+void factorize(long long n) {
+    // Viết phân tích thừa số
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long n; cin >> n;
+    factorize(n);
+    return 0;
+}
+`
+};
+
+// --- Bài 17.3: Hình học cơ bản: tích vectơ, tích lũy ---
+LESSONS["17.3"] = {
+  title: "Bài 17.3 — Hình học cơ bản: tích vectơ, tích lũy",
+  objectives: [
+    "Tích vectơ: cross product, diện tích tam giác",
+    "Tích lũy (shoelace): diện tích đa giác",
+    "Xét hướng quay (ccw/cw)"
+  ],
+  content: `
+<h1>Hình học cơ bản</h1>
+
+<h2>1. Tích vectơ (Cross product)</h2>
+<p>Vectơ OA = (ax, ay), OB = (bx, by). Tích vectơ:</p>
+<p>$\text{cross}(OA, OB) = ax \cdot by - ay \cdot bx$</p>
+${code('cpp', `<span class="kw">struct</span> Point {
+    <span class="kw">long</span> <span class="kw">long</span> x, y;
+    Point operator-(<span class="kw">const</span> Point&amp; o) <span class="kw">const</span> { <span class="kw">return</span> {x - o.x, y - o.y}; }
+};
+
+<span class="kw">long</span> <span class="kw">long</span> <span class="fn">cross</span>(Point a, Point b) {
+    <span class="kw">return</span> a.x * b.y - a.y * b.x;
+}`)}
+
+<h2>2. Hướng quay (ccw/cw)</h2>
+<ul>
+<li>cross > 0: B quay ngược clockwise so với A (trái)</li>
+<li>cross < 0: B quay thuận clockwise so với A (phải)</li>
+<li>cross = 0: A, O, B thẳng hàng</li>
+</ul>
+
+<h2>3. Diện tích tam giác</h2>
+<p>$S = \frac{1}{2} |\text{cross}(B - A, C - A)|$</p>
+
+<h2>4. Tích lũy (Shoelace) — diện tích đa giác</h2>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">polygonArea</span>(<span class="kw">vector</span>&lt;Point&gt;&amp; p) {
+    <span class="kw">int</span> n = p.size();
+    <span class="kw">long</span> <span class="kw">long</span> area = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < n; i++) {
+        <span class="kw">int</span> j = (i + <span class="num">1</span>) % n;
+        area += p[i].x * p[j].y - p[j].x * p[i].y;
+    }
+    <span class="kw">return</span> <span class="fn">abs</span>(area) / <span class="num">2</span>;  <span class="cmt">// nhân 2 để tránh float</span>
+}`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Dùng long long để tránh tràn (tọa độ lên đến 10^9 → cross lên đến 10^18)</li>
+<li>Tính diện tích × 2 để giữ nguyên số nguyên, chia 2 ở cuối</li>
+<li>cross = 0 dùng để kiểm tra 3 điểm thẳng hàng</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <vector>
+#include <cmath>
+using namespace std;
+
+struct Point { long long x, y; };
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin >> n;
+    vector&lt;Point&gt; p(n);
+    for (int i = 0; i < n; i++) cin >> p[i].x >> p[i].y;
+    // Tính diện tích đa giác (shoelace)
+
+    return 0;
+}
+`
+};
+
+// --- Bài 17.4: Hình học: khoảng cách, tích vô hướng ---
+LESSONS["17.4"] = {
+  title: "Bài 17.4 — Khoảng cách & tích vô hướng",
+  objectives: [
+    "Khoảng cách 2 điểm, điểm đến đường thẳng",
+    "Tích vô hướng (dot product)",
+    "Tỉa nghiệm và chiếu vectơ"
+  ],
+  content: `
+<h1>Khoảng cách & tích vô hướng</h1>
+
+<h2>1. Khoảng cách 2 điểm</h2>
+${code('cpp', `<span class="kw">double</span> <span class="fn">dist</span>(Point a, Point b) {
+    <span class="kw">return</span> <span class="fn">sqrt</span>((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+}}
+`)}
+
+<h2>2. Tích vô hướng (Dot product)</h2>
+<p>$\text{dot}(a, b) = a.x \cdot b.x + a.y \cdot b.y$</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">dot</span>(Point a, Point b) {
+    <span class="kw">return</span> a.x * b.x + a.y * b.y;
+}}
+`)}
+
+<h2>3. Ứng dụng</h2>
+<ul>
+<li>Dot > 0: góc nhọn, dot < 0: góc tù, dot = 0: góc vuông</li>
+<li>Chiếu vectơ: độ dài chiếu của a lên b = dot(a, b) / |b|</li>
+<li>Kiểm tra tam giác vuông: dot(B-A, C-A) == 0</li>
+</ul>
+
+<h2>4. Khoảng cách điểm đến đường thẳng</h2>
+<p>Khoảng cách từ điểm P đến đường thẳng qua A và B:</p>
+${code('cpp', `<span class="cmt">// S = |cross(B-A, P-A)| / |B-A|</span>
+<span class="kw">double</span> <span class="fn">pointToLine</span>(Point P, Point A, Point B) {
+    Point AB = B - A, AP = P - A;
+    <span class="kw">return</span> <span class="fn">abs</span>((<span class="kw">double</span>)cross(AB, AP)) / dist(A, B);
+}}
+`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>So sánh khoảng cách: dùng khoảng cách bình phương (tránh sqrt)</li>
+<li>Góc vuông: dot product = 0</li>
+<li>Khoảng cách điểm đến đoạn thẳng: kiểm tra xem hình chiếu có nằm trong đoạn hay không</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+#include <cmath>
+using namespace std;
+
+struct Point { long long x, y; };
+Point operator-(const Point &a, const Point &b) { return {a.x - b.x, a.y - b.y}; }
+long long cross(Point a, Point b) { return a.x * b.y - a.y * b.x; }
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    Point A, B, P;
+    cin >> A.x >> A.y >> B.x >> B.y >> P.x >> P.y;
+    // Khoảng cách P đến đường thẳng AB
+
+    return 0;
+}
+`
+};
+
+// --- Bài 17.5: Số học: lũy thừa nhanh, modulo ---
+LESSONS["17.5"] = {
+  title: "Bài 17.5 — Lũy thừa nhanh & modulo",
+  objectives: [
+    "Lũy thừa nhanh (binary exponentiation): O(log n)",
+    "Modulo: (a+b)%m, (a*b)%m, (a-b)%m",
+    "Ngổn modulo (Fermat's little theorem)"
+  ],
+  content: `
+<h1>Lũy thừa nhanh & modulo</h1>
+
+<h2>1. Lũy thừa nhanh</h2>
+<p>Tính $a^n pmod m$ trong O(log n) thay vì O(n).</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">power</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> n, <span class="kw">long</span> <span class="kw">long</span> mod) {
+    a %= mod;
+    <span class="kw">long</span> <span class="kw">long</span> res = <span class="num">1</span>;
+    <span class="kw">while</span> (n > <span class="num">0</span>) {
+        <span class="kw">if</span> (n & <span class="num">1</span>) res = res * a % mod;  <span class="cmt">// n lẻ: nhân res *= a</span>
+        a = a * a % mod;  <span class="cmt">// a bình phương</span>
+        n >>= <span class="num">1</span>;  <span class="cmt">// n /= 2</span>
+    }
+    <span class="kw">return</span> res;
+}}
+`)}
+
+<h2>2. Quy tắc modulo</h2>
+${code('cpp', `<span class="cmt">// (a + b) % m</span>
+<span class="cmt">// (a - b + m) % m  ← luôn cộng m để tránh âm</span>
+<span class="cmt">// (a * b) % m  ← dùng long long trước khi modulo</span>
+`)}
+
+<h2>3. Nghịch đảo modulo (Fermat)</h2>
+<p>Nếu m là số nguyên tố: $a^{-1} \equiv a^{m-2} \pmod m$</p>
+${code('cpp', `<span class="kw">long</span> <span class="kw">long</span> <span class="fn">inv</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> mod) {
+    <span class="kw">return</span> <span class="fn">power</span>(a, mod - <span class="num">2</span>, mod);
+}}
+`)}
+
+<div class="callout good">
+<b>Mẹo thi</b>
+<ul>
+<li>Lũy thừa nhanh: O(log n), dùng khi n lên đến 10^18</li>
+<li>Trừ modulo: luôn <code>(a - b + m) % m</code> để tránh số âm</td>
+<li>Phép chia modulo: nhân với nghịch đảo modulo (chỉ khi mod là NT)</li>
+</ul>
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+long long power(long long a, long long n, long long mod) {
+    // Viết lũy thừa nhanh
+    return 1;
+}
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long a, n, m; cin >> a >> n >> m;
+    cout << power(a, n, m) << endl;
+    return 0;
+}
+`
+};
+
+// --- Bài 17.6: Tổng kết chương 17 & toàn khóa học ---
+LESSONS["17.6"] = {
+  title: "Bài 17.6 — Tổng kết chương 17 & toàn khóa học",
+  objectives: [
+    "Ôn tập số học & hình học",
+    "Tổng kết toàn bộ 99 bài học C++",
+    "Lộ trình thi đấu lập trình"
+  ],
+  content: `
+<h1>Tổng kết chương 17 & toàn khóa học</h1>
+
+<h2>1. Bảng tổng kết chương 17</h2>
+<table>
+<tr><th>Chủ đề</th><th>Kỹ thuật chính</th><th>Ứng dụng</th></tr>
+<tr><td>UCLN/BCNN</td><td>Thuật toán Oclid</td><td>Tối giản phân số, đếm lưới</td></tr>
+<tr><td>Sàng nguyên tố</td><td>Eratosthenes O(n log log n)</td><td>Kiểm tra NT, phân tích</td></tr>
+<tr><td>CRT</td><td>Nhiều đồng dư</td><td>Tìm x thỏa nhiều điều kiện</td></tr>
+<tr><td>Tích vectơ</td><td>Cross product</td><td>Diện tích, hướng quay</td></tr>
+<tr><td>Shoelace</td><td>Tích lũy đa giác</td><td>Diện tích đa giác</td></tr>
+<tr><td>Lũy thừa nhanh</td><td>Binary exponentiation O(log n)</td><td>a^n mod m, nghịch đảo modulo</td></tr>
+</table>
+
+<h2>2. Tổng kết toàn bộ khóa học (99 bài)</h2>
+<table>
+<tr><th>Chương</th><th>Nội dung</th><th>Số bài</th></tr>
+<tr><td>1</td><td>Giới thiệu C++, biến, kiểu dữ liệu, I/O</td><td>6</td></tr>
+<tr><td>2</td><td>Điều khiển luồng: if, switch, vòng lặp</td><td>6</td></tr>
+<tr><td>3</td><td>Hàm, con trỏ, tham chiếu, struct</td><td>6</td></tr>
+<tr><td>4</td><td>Mảng, vector, chuỗi</td><td>6</td></tr>
+<tr><td>5</td><td>Lớp (class), đối tượng, OOP cơ bản</td><td>6</td></tr>
+<tr><td>6</td><td>Kế thừa, đa hình, abstract class</td><td>6</td></tr>
+<tr><td>7</td><td>File I/O, exception, STL cơ bản</td><td>6</td></tr>
+<tr><td>8</td><td>STL nâng cao: vector, string, algorithm</td><td>5</td></tr>
+<tr><td>9</td><td>STL: stack, queue, priority_queue, deque</td><td>5</td></tr>
+<tr><td>10</td><td>STL: set, map, unordered_set, unordered_map</td><td>6</td></tr>
+<tr><td>11</td><td>Template, lambda, function object</td><td>6</td></tr>
+<tr><td>12</td><td>Sắp xếp &amp; tìm kiếm</td><td>6</td></tr>
+<tr><td>13</td><td>Đệ quy &amp; quay lui</td><td>6</td></tr>
+<tr><td>14</td><td>Quy hoạch động cơ bản</td><td>6</td></tr>
+<tr><td>15</td><td>Quy hoạch động nâng cao</td><td>6</td></tr>
+<tr><td>16</td><td>Đồ thị</td><td>6</td></tr>
+<tr><td>17</td><td>Hình học &amp; số học</td><td>6</td></tr>
+<tr><th>Tổng</th><th></th><th>99</th></tr>
+</table>
+
+<h2>3. Lộ trình ôn thi</h2>
+<ol>
+<li><strong>Tuần 1:</strong> Chương 1-7 — lập trình cơ bản, OOP</li>
+<li><strong>Tuần 2:</strong> Chương 8-11 — STL, template</li>
+<li><strong>Tuần 3:</strong> Chương 12-13 — sắp xếp, tìm kiếm, đệ quy, quay lui</li>
+<li><strong>Tuần 4:</strong> Chương 14-17 — DP, đồ thị, số học, hình học</li>
+</ol>
+
+<h2>4. Bài tập cuối khóa</h2>
+<ol>
+<li>Viết một chương trình quản lý sách (class, file I/O, vector)</li>
+<li>Giải bài toán đường đi ngắn nhất trên bản đồ thành phố (Dijkstra)</li>
+<li>Tính diện tích vùng đất đa giác (shoelace)</li>
+<li>Đếm số cách chia tiền (DP koalo)</li>
+</ol>
+
+<div class="callout good">
+<b>Chúc mừng bạn đã hoàn thành toàn bộ 99 bài học C++!</b>
+Từ biến đầu tiên đến thuật toán phức tạp, bạn đã trải qua hành trình lập trình đầy thách thức. Hãy tiếp tục luyện tập, tham gia các cuộc thi lập trình và xây dựng những dự án thực tế. Chúc bạn thành công!
+</div>
+`,
+  starterCode: `#include <iostream>
+using namespace std;
+
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Chúc mừng bạn đã hoàn thành khóa học!
+
+    return 0;
+}
+`
+};
+;
 
 function generateDefaultLesson(chapId, lessId){
   const topicsByChapter = {
