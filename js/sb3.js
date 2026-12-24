@@ -90,6 +90,12 @@ function gradeRubric(blocks, rubric){
   });
 }
 
+// ---- Rubric mặc định khi chưa có rubric riêng cho bài ----
+const DEFAULT_SCRATCH_RUBRIC = [
+  { op: 'event_whenflagclicked', desc: 'Có khối "khi cờ xanh được bấm"' },
+  { op: ['looks_say', 'looks_sayforsecs'], desc: 'Có ít nhất một khối nói' }
+];
+
 // ---- chấm 1 bài: đọc file, so rubric, lưu kết quả, cộng XP ----
 async function gradeSb3ArrayBuffer(lessonKey, exId, buf){
   const ex = (EXERCISES[lessonKey] || []).find(e => e.id === exId);
@@ -97,10 +103,7 @@ async function gradeSb3ArrayBuffer(lessonKey, exId, buf){
   const projBytes = await sb3GetFile(buf, 'project.json');
   if(!projBytes) throw new Error('Không tìm thấy project.json trong file .sb3');
   const proj = JSON.parse(new TextDecoder().decode(projBytes));
-  const rubric = SCRATCH_RUBRICS[lessonKey + '_' + exId] || [
-    { op: 'event_whenflagclicked', desc: 'Có khối "khi cờ xanh được bấm"' },
-    { op: ['looks_say', 'looks_sayforsecs'], desc: 'Có ít nhất một khối nói' }
-  ];
+  const rubric = SCRATCH_RUBRICS[lessonKey + '_' + exId] || DEFAULT_SCRATCH_RUBRIC;
   const items = gradeRubric(sb3CollectBlocks(proj), rubric);
   const passedCount = items.filter(i => i.ok).length;
   const passedAll = passedCount === items.length;
@@ -151,6 +154,147 @@ async function handleSb3Files(file, exId){
     alert('Không chấm được file: ' + (err && err.message ? err.message : err));
   }
 }
+
+// ============================================================
+// PHASE 7: NỘP .SB3 CHO ĐỀ THI — chấm theo rubric (riêng hoặc mặc định),
+// lưu kết quả per-câu + persist localStorage (khôi phục khi reload trang)
+// ============================================================
+function loadExamSb3Results(){
+  try {
+    const p = getProgress();
+    return (p && p.examSb3Results) ? p.examSb3Results : {};
+  } catch(e) { return {}; }
+}
+const examSb3Results = loadExamSb3Results(); // { "exam1": { "0": res, ... } }
+function getExamSb3Result(examId, qIdx){
+  const m = examSb3Results[examId];
+  return (m && m[qIdx]) || null;
+}
+
+// Chấm .sb3 cho 1 câu đề thi (KHÔNG render lại toàn trang — chỉ cập nhật div kết quả)
+async function gradeExamSb3(examId, qIdx, buf, fileName){
+  const exam = EXAMS[examId];
+  if(!exam || !exam.exercises[qIdx]) throw new Error('Không tìm thấy câu hỏi đề thi');
+  const ex = exam.exercises[qIdx];
+  const lessonEx = (EXERCISES[ex.lessonKey] || []).find(e => e.id === ex.exId);
+  if(!lessonEx) throw new Error('Không tìm thấy bài tập gốc ' + ex.lessonKey + '/' + ex.exId);
+  const projBytes = await sb3GetFile(buf, 'project.json');
+  if(!projBytes) throw new Error('Không tìm thấy project.json trong file .sb3');
+  const proj = JSON.parse(new TextDecoder().decode(projBytes));
+  const rubric = SCRATCH_RUBRICS[ex.lessonKey + '_' + ex.exId] || DEFAULT_SCRATCH_RUBRIC;
+  const items = gradeRubric(sb3CollectBlocks(proj), rubric);
+  const passedCount = items.filter(i => i.ok).length;
+  const passed = passedCount === items.length;
+  const score = Math.round((passedCount / items.length) * lessonEx.points * 10) / 10;
+  const res = { items: items, passedCount: passedCount, total: items.length, passed: passed,
+                points: lessonEx.points, score: score, at: Date.now(),
+                file: fileName || ('bài_' + (qIdx + 1) + '.sb3') };
+  // 13.1: lưu .sb3 (base64, cap 500KB) để ZIP bài làm chứa đúng file dự án Scratch
+  if(buf.byteLength <= 500000){
+    try { res.sb3B64 = sb3BytesToBase64(new Uint8Array(buf)); } catch(e){}
+  }
+  examSb3Results[examId] = examSb3Results[examId] || {};
+  examSb3Results[examId][qIdx] = res;
+  try {
+    Progress.update('default', u => {
+      u.examSb3Results = u.examSb3Results || {};
+      u.examSb3Results[examId] = u.examSb3Results[examId] || {};
+      u.examSb3Results[examId][qIdx] = res;
+    });
+  } catch(e) {}
+  const el = document.getElementById('sb3-result-' + examId + '-' + qIdx);
+  if(el) el.innerHTML = sb3ExamResultHtml(examId, qIdx, res);
+  return res;
+}
+
+function clearExamSb3(examId, qIdx){
+  if(examSb3Results[examId]) delete examSb3Results[examId][qIdx];
+  try {
+    Progress.update('default', u => {
+      if(u.examSb3Results && u.examSb3Results[examId]) delete u.examSb3Results[examId][qIdx];
+    });
+  } catch(e) {}
+  const el = document.getElementById('sb3-result-' + examId + '-' + qIdx);
+  if(el) el.innerHTML = '';
+}
+
+// HTML kết quả .sb3 cho 1 câu đề thi
+function sb3ExamResultHtml(examId, qIdx, res){
+  const clearOnclick = "clearExamSb3('" + examId + "', " + qIdx + ")";
+  let h = '<div class="glass rounded-xl p-3 mt-2">' +
+    '<div class="font-bold text-sm mb-2 ' + (res.passed ? 'text-[var(--good)]' : 'text-[var(--warn)]') + '" style="display:flex;align-items:center;gap:.4rem">' +
+    (res.passed ? svgIc('check',14) + ' NỘP SCRATCH ĐẠT ' + res.passedCount + '/' + res.total + ' yêu cầu'
+                : svgIc('warn',14) + ' SCRATCH ' + res.passedCount + '/' + res.total + ' yêu cầu đạt — sửa rồi nộp lại nhé') +
+    '</div><div class="space-y-1">';
+  res.items.forEach(it => {
+    h += '<div class="flex items-center gap-2 text-xs ' + (it.ok ? 'text-[var(--good)]' : 'text-[var(--bad)]') + '">' +
+      (it.ok ? svgIc('check',11) : svgIc('cross',11)) + ' <span>' + escapeHtml(it.desc) + '</span>' +
+      '<span class="text-[var(--muted)]">(' + it.count + '/' + it.need + ')</span></div>';
+  });
+  h += '</div>' +
+    '<button class="btn btn-ghost text-xs mt-2" onclick="' + clearOnclick + '">' + svgIc('cross',11) + ' Xoá file .sb3 đã nộp</button>' +
+  '</div>';
+  return h;
+}
+async function handleExamSb3Files(file, examId, qIdx){
+  if(!/\.sb3$/i.test(file.name) && file.type !== 'application/zip'){
+    alert('Hãy chọn đúng file Scratch (.sb3) — file bạn chọn là: ' + file.name);
+    return;
+  }
+  try {
+    const buf = await file.arrayBuffer();
+    await gradeExamSb3(examId, qIdx, buf, file.name);
+  } catch(err) {
+    alert('Không chấm được file: ' + (err && err.message ? err.message : err));
+  }
+}
+
+// ---- .sb3 <-> base64 (ZIP binary, localStorage text) ----
+function sb3BytesToBase64(u8){
+  let bin = '';
+  const chunk = 0x8000;
+  for(let i = 0; i < u8.length; i += chunk)
+    bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+  return btoa(bin);
+}
+function sb3Base64ToBytes(b64){
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+// HTML dropzone .sb3 cho 1 câu đề thi (views.js gọi khi getLang()==='scratch')
+// 9.1: nội dung câu + khu nộp .sb3 ngay bên dưới + tab Kết quả — KHÔNG có tab "Nộp bài" riêng
+function sb3DropZoneHtml(examId, qIdx){
+  const res = getExamSb3Result(examId, qIdx);
+  return `
+    <div class="glass rounded-lg p-3 mt-3" style="background:rgba(245,158,11,.07)">
+      <div class="text-xs font-bold text-[var(--warn)] mb-2">${svgIc('file',12)} Nộp bài Scratch (.sb3):</div>
+      <div class="sb3-drop" id="sb3-drop-${examId}-${qIdx}" role="button" aria-label="Kéo thả hoặc chọn file .sb3">
+        <div class="sb3-drop-inner">
+          ${res
+            ? svgIc('check',12) + ' Đã tải lên: <b>' + escapeHtml(res.file || ('bài_' + (qIdx + 1) + '.sb3')) + '</b> — bấm để nộp file khác'
+            : svgIc('file',12) + ' Kéo thả file <b>.sb3</b> vào đây, hoặc bấm để chọn file'}
+          <div class="sb3-drop-hint">Kết quả chấm hiện ngay bên dưới</div>
+        </div>
+        <input type="file" id="sb3-file-${examId}-${qIdx}" accept=".sb3,application/zip" style="display:none">
+      </div>
+      <div id="sb3-result-${examId}-${qIdx}">${res ? sb3ExamResultHtml(examId, qIdx, res) : ''}</div>
+    </div>`;
+}
+
+// Export
+window.examSb3Results = examSb3Results;
+window.getExamSb3Result = getExamSb3Result;
+window.gradeExamSb3 = gradeExamSb3;
+window.clearExamSb3 = clearExamSb3;
+window.sb3ExamResultHtml = sb3ExamResultHtml;
+window.handleExamSb3Files = handleExamSb3Files;
+window.DEFAULT_SCRATCH_RUBRIC = DEFAULT_SCRATCH_RUBRIC;
+window.sb3BytesToBase64 = sb3BytesToBase64;
+window.sb3Base64ToBytes = sb3Base64ToBytes;
+window.sb3DropZoneHtml = sb3DropZoneHtml;
 
 // ---- Rubric theo bài (Scratch 3.0 opcode) ----
 const SCRATCH_RUBRICS = {

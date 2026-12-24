@@ -187,9 +187,13 @@ async function gradeExamQuestion(ex, code){
 }
 
 // Nộp & chấm cả đề: chấm từng test từng câu → tạo phiên mới (append)
+// Scratch (Phase 7): không có code — dùng kết quả .sb3 đã chấm (gradeExamSb3, sb3.js)
 async function submitAllExamAnswers(examId){
   const exam = EXAMS[examId];
   if(!exam) return;
+  if((typeof getLang === 'function') && getLang() === 'scratch'){
+    return submitScratchExamAnswers(examId);
+  }
   const results = [];
   let totalScore = 0, maxScore = 0;
   for(let idx = 0; idx < exam.exercises.length; idx++){
@@ -219,13 +223,56 @@ async function submitAllExamAnswers(examId){
   render();
 }
 
+// PHASE 7: Scratch — gom kết quả .sb3 (sb3.js) thành 1 phiên nộp;
+// câu chưa nộp .sb3 = skipped (không gán input giả, không chấm bừa)
+async function submitScratchExamAnswers(examId){
+  const exam = EXAMS[examId];
+  if(!exam) return;
+  const results = [];
+  let totalScore = 0, maxScore = 0;
+  for(let idx = 0; idx < exam.exercises.length; idx++){
+    const ex = exam.exercises[idx];
+    const lessonEx = EXERCISES[ex.lessonKey]
+      ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
+      : null;
+    const res = (typeof getExamSb3Result === 'function') ? getExamSb3Result(examId, idx) : null;
+    const rubKey = ex.lessonKey + '_' + ex.exId;
+    const rubTotal = (typeof SCRATCH_RUBRICS !== 'undefined' && SCRATCH_RUBRICS[rubKey])
+      ? SCRATCH_RUBRICS[rubKey].length
+      : ((typeof DEFAULT_SCRATCH_RUBRIC !== 'undefined') ? DEFAULT_SCRATCH_RUBRIC.length : 0);
+    const r = res
+      ? { lessonKey: ex.lessonKey, exId: ex.exId, skipped: false, scratch: true,
+          passed: res.passed, score: res.score,
+          passedCount: res.passedCount, totalTests: res.total,
+          fileName: res.file || null }
+      : { lessonKey: ex.lessonKey, exId: ex.exId, skipped: true, scratch: true,
+          passed: false, score: 0, passedCount: 0, totalTests: rubTotal,
+          fileName: null };
+    results.push(r);
+    if(lessonEx){
+      totalScore += r.score;
+      maxScore += lessonEx.points;
+    }
+  }
+  appendExamSession(examId, {
+    at: Date.now(), lang: 'scratch',
+    score: totalScore, maxScore: maxScore,
+    passedCount: results.filter(r => r.passed).length,
+    total: results.length,
+    results: results
+  });
+  STATE.examLastSession = examHistory[examId].length - 1;
+  STATE.examTab = 'results';
+  render();
+}
+
 // ============================================================
 // PHASE 9: LÀM LẠI BÀI — phiên mới, GIỮ code cũ, GIỮ lịch sử cũ
 // ============================================================
 
 function retryExam(examId){
   STATE.examLastSession = null; // lần nộp kế tiếp tạo phiên mới
-  STATE.examTab = 'submit';
+  STATE.examTab = ((typeof getLang === 'function') && getLang() === 'scratch') ? 'questions' : 'submit';
   render();
 }
 
@@ -254,6 +301,7 @@ function createExamZipWithFiles(examId){
   const exam = EXAMS[examId];
   if(!exam) return null;
   const files = [];
+  const lang = (typeof getLang === 'function') ? getLang() : 'cpp';
   const langExt = (typeof langInfo === 'function') ? langInfo().ext : 'cpp';
   exam.exercises.forEach((ex, idx) => {
     const lessonEx = EXERCISES[ex.lessonKey]
@@ -261,9 +309,20 @@ function createExamZipWithFiles(examId){
       : null;
     const inpContent = lessonEx ? (lessonEx.tests[0] ? lessonEx.tests[0].input : '') : '';
     const base = ex.fileConfig.inp.replace(/\.inp$/, '');
-    const code = getExamCode(examId, idx);
-    if(code){
-      files.push({ name: base + '_code.' + langExt, content: code });
+    if(lang === 'scratch'){
+      // 13.1: ZIP Scratch chứa đúng file dự án .sb3 (binary) của bài làm
+      const res = (typeof getExamSb3Result === 'function') ? getExamSb3Result(examId, idx) : null;
+      if(res && res.sb3B64 && typeof sb3Base64ToBytes === 'function'){
+        files.push({ name: base + '_project.sb3', content: sb3Base64ToBytes(res.sb3B64) });
+      } else if(res && res.file){
+        files.push({ name: base + '_project.txt',
+          content: '[Bai lam Scratch: ' + res.file + '] — file .sb3 qua gioi han dung luong (500KB), khong the luu byte. Tai lai tu Scratch va nop lai.' });
+      }
+    } else {
+      const code = getExamCode(examId, idx);
+      if(code){
+        files.push({ name: base + '_code.' + langExt, content: code });
+      }
     }
     files.push({ name: ex.fileConfig.inp, content: inpContent });
     files.push({ name: ex.fileConfig.out, content: '' });
@@ -284,6 +343,7 @@ window.appendExamSession = appendExamSession;
 window.formatExamTime = formatExamTime;
 window.gradeExamQuestion = gradeExamQuestion;
 window.submitAllExamAnswers = submitAllExamAnswers;
+window.submitScratchExamAnswers = submitScratchExamAnswers;
 window.retryExam = retryExam;
 window.createExamFiles = createExamFiles;
 window.createExamZipWithFiles = createExamZipWithFiles;

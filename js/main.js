@@ -44,21 +44,30 @@ function attachEvents(){
     });
   });
 
-  // Scratch .sb3 dropzone
+  // Scratch .sb3 dropzone (Phase 7: lesson + exam)
+  // Lesson: id sb3-drop-{exId}        -> handleSb3Files(f, exId) với STATE.currentLesson
+  // Exam:   id sb3-drop-exam{n}-{qIdx} -> handleExamSb3Files(f, examId, qIdx)
   document.querySelectorAll('[id^="sb3-drop-"]').forEach(zone => {
     const exId = zone.id.replace('sb3-drop-','');
+    const mExam = /^exam(.+)-(\d+)$/.exec(exId);
+    const examId = mExam ? 'exam' + mExam[1] : null;
+    const qIdx = mExam ? parseInt(mExam[2], 10) : null;
     const fileInput = document.getElementById('sb3-file-' + exId);
+    const doFile = f => {
+      if(!f) return;
+      if(mExam) handleExamSb3Files(f, examId, qIdx);
+      else handleSb3Files(f, exId);
+    };
     zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
     zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
     zone.addEventListener('drop', e => {
       e.preventDefault();
       zone.classList.remove('drag');
-      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if(f) handleSb3Files(f, exId);
+      doFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
     });
     zone.addEventListener('click', () => { if(fileInput) fileInput.click(); });
     if(fileInput) fileInput.addEventListener('change', () => {
-      if(fileInput.files && fileInput.files[0]) handleSb3Files(fileInput.files[0], exId);
+      doFile(fileInput.files && fileInput.files[0]);
       fileInput.value = '';
     });
   });

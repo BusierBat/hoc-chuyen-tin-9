@@ -323,7 +323,8 @@ function createZipBlob(files){
   
   files.forEach(f => {
     const nameBytes = encodeUTF8(f.name);
-    const dataBytes = encodeUTF8(f.content);
+    // Phase 7: content có thể là Uint8Array (file .sb3 binary) hoặc string
+    const dataBytes = (f.content && typeof f.content === 'object') ? f.content : encodeUTF8(f.content);
     const crc = crc32(dataBytes);
     
     // Local file header

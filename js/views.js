@@ -446,7 +446,8 @@ function renderExam(){
   const exam = EXAMS[examId];
   if(!exam) return '<div class="p-8 text-center text-[var(--muted)]">Đề thi không tồn tại — quay về trang chủ.</div>';
 
-  const activeTab = STATE.examTab || 'questions';
+  const isScratch = getLang() === 'scratch';
+  const activeTab = (STATE.examTab === 'submit' && isScratch) ? 'questions' : (STATE.examTab || 'questions');
   const historyCount = examHistory[examId] ? examHistory[examId].length : 0;
 
   return `<div class="fade-in max-w-[1500px] mx-auto px-4 lg:px-8 py-6">
@@ -460,13 +461,12 @@ function renderExam(){
       </div>
       <p class="text-sm text-[var(--muted)] mb-4">${exam.description}</p>
 
-      <!-- Phase 4: 3 tabs Đề bài / Nộp bài / Kết quả -->
+      <!-- Scratch (Phase 7): chỉ 2 tabs Đề bài + Kết quả — khu nộp .sb3 nằm ngay dưới từng câu -->
       <div class="flex gap-2 mb-4 flex-wrap">
         <button class="exam-tab-btn ${activeTab==='questions'?'active':''}" onclick="switchExamTab('questions')">${svgIc('file',13)} Đề bài</button>
-        <button class="exam-tab-btn ${activeTab==='submit'?'active':''}" onclick="switchExamTab('submit')">${svgIc('pencil',13)} Nộp bài</button>
+        ${isScratch ? '' : `<button class="exam-tab-btn ${activeTab==='submit'?'active':''}" onclick="switchExamTab('submit')">${svgIc('pencil',13)} Nộp bài</button>`}
         <button class="exam-tab-btn ${activeTab==='results'?'active':''}" onclick="switchExamTab('results')">${svgIc('check',13)} Kết quả</button>
       </div>
-
       <div class="exam-tab-content">
         ${activeTab==='questions' ? renderExamQuestions(exam, examId) : ''}
         ${activeTab==='submit' ? renderExamSubmit(exam, examId) : ''}
@@ -478,7 +478,8 @@ function renderExam(){
 
 // TAB 1: Đề bài — tên đề, thời gian, nội dung từng câu, ràng buộc, quy định I/O, tên file (17.3, 17.4)
 function renderExamQuestions(exam, examId){
-  return exam.exercises.map((ex, idx) => {
+  const isScratchQ = getLang() === 'scratch';
+  let html = exam.exercises.map((ex, idx) => {
     const lessonEx = EXERCISES[ex.lessonKey]
       ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
       : null;
@@ -492,7 +493,7 @@ function renderExamQuestions(exam, examId){
             <h3 class="font-bold">${lessonEx.title}</h3>
             <span class="chip" style="color:var(--warn)">(${lessonEx.points} điểm)</span>
           </div>
-          ${hasCode ? '<span class="chip" style="background:rgba(52,211,153,.12);color:var(--good);border-color:rgba(52,211,153,.3)">'+svgIc('check',11)+' Đã có code</span>' : ''}
+          ${hasCode && !isScratchQ ? '<span class="chip" style="background:rgba(52,211,153,.12);color:var(--good);border-color:rgba(52,211,153,.3)">'+svgIc('check',11)+' Đã có code</span>' : ''}
         </div>
 
         <div class="text-sm text-[var(--muted)] mb-3">${descFor(lessonEx.desc)}</div>
@@ -509,8 +510,21 @@ function renderExamQuestions(exam, examId){
         <div class="text-xs text-[var(--muted)]">
           <strong>${svgIc('bolt',12)} Gợi ý:</strong> ${hintFor(lessonEx.tests[0] ? lessonEx.tests[0].hint : null)}
         </div>
+        ${isScratchQ ? sb3DropZoneHtml(examId, idx) : ''}
       </div>`;
   }).join('');
+  if(isScratchQ){
+    const sb3Done = exam.exercises.filter((_, i) => getExamSb3Result(examId, i)).length;
+    html += `
+      <div class="flex items-center justify-between gap-3 mt-4 flex-wrap">
+        <span class="text-xs text-[var(--muted)]">Đã nộp .sb3: ${sb3Done}/${exam.exercises.length} câu — chấm tự động theo yêu cầu, kết quả tự lưu.</span>
+        <div class="flex gap-2 flex-wrap">
+          <button class="btn btn-ghost" onclick="navigate('home')">${svgIc('cross',13)} Thoát</button>
+          <button class="btn btn-primary" onclick="submitAllExamAnswers('${examId}')">${svgIc('send',14)} Nộp &amp; Chấm</button>
+        </div>
+      </div>`;
+  }
+  return html;
 }
 
 // TAB 2: Nộp bài — editor từng câu + terminal chạy thử + lưu code + nộp chấm (Phase 6: giữ editor/terminal khi chuyển tab)
@@ -575,9 +589,10 @@ function renderExamResults(exam, examId){
   const session = sessions[idx];
 
   if(!session) {
+    const scratch = getLang() === 'scratch';
     return `<div class="glass rounded-lg p-6 mb-4 text-center">
       <div class="text-[var(--muted)] text-sm mb-3">Chưa có phiên nộp nào cho đề này.</div>
-      <button class="btn btn-primary" onclick="switchExamTab('submit')">${svgIc('pencil',13)} Sang tab Nộp bài</button>
+      <button class="btn btn-primary" onclick="switchExamTab('${scratch ? 'questions' : 'submit'}')">${svgIc('pencil',13)} ${scratch ? 'Sang tab Đề bài (nộp .sb3)' : 'Sang tab Nộp bài'}</button>
     </div>`;
   }
 
@@ -613,7 +628,7 @@ function renderExamResults(exam, examId){
           </div>
           <div class="flex items-center gap-2">
             <span class="chip" style="color:${color};border-color:${color}">${status}</span>
-            <span class="text-xs text-[var(--muted)]">${r.passedCount}/${r.totalTests} test • ${r.score} điểm</span>
+            <span class="text-xs text-[var(--muted)]">${r.passedCount}/${r.totalTests} test • ${r.score} điểm${r.scratch && r.fileName ? ' • file: ' + escapeHtml(r.fileName) : ''}</span>
           </div>
         </div>
         ${r.compileError ? '<div class="mt-2 text-xs text-[var(--bad)]">'+svgIc('warn',11)+' Lỗi biên dịch: '+escapeHtml(String(r.compileError).slice(0,300))+'</div>' : ''}
