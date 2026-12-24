@@ -99,6 +99,10 @@ window.retryExam = retryExam;
 window.downloadExamZip = downloadExamZip;
 window.getExamCode = getExamCode;
 window.saveExamCode = saveExamCode;
+window.getExamMcAnswer = getExamMcAnswer;
+window.saveExamMcAnswer = saveExamMcAnswer;
+window.continueLearning = continueLearning;
+window.jumpToChapter = jumpToChapter;
 window.createExamFiles = createExamFiles;
 window.createExamZipWithFiles = createExamZipWithFiles;
 

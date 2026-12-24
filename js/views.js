@@ -17,6 +17,29 @@ function navigate(view, params={}){
   if(__sc) __sc.scrollTop = 0;
 }
 
+function continueLearning(){
+  const progress = getProgress();
+  const done = progress.completedLessons || [];
+  // Find next uncompleted lesson
+  for(const chap of CHAPTERS){
+    for(let i = 1; i <= chap.lessons; i++){
+      const key = chap.id + '.' + i;
+      if(!done.includes(key)){
+        navigate('lesson', { lesson: key });
+        return;
+      }
+    }
+  }
+  // All done → go to last lesson
+  navigate('lesson', { lesson: done.length > 0 ? done[done.length-1] : '1.1' });
+}
+
+function jumpToChapter(chapId){
+  const id = parseInt(chapId);
+  if(!id || !CHAPTERS.find(c => c.id === id)) return;
+  navigate('lesson', { lesson: id + '.1' });
+}
+
 function render(){
   const app = document.getElementById('app');
   updateStreak();
@@ -153,11 +176,21 @@ function renderHome(){
           <strong class="text-white">bài tập tự luyện với IDE riêng</strong> — code, chạy, nộp ngay tại chỗ. 
           Đạt <strong class="text-white">≥ 6/10</strong> mới được qua bài mới.
         </p>
-        <div class="flex flex-wrap gap-3 mb-10">
-          <button class="btn btn-primary" onclick="navigate('lesson',{lesson:'${done>0?progress.completedLessons[progress.completedLessons.length-1]:'1.1'}'})">
+        <div class="flex flex-wrap gap-3 mb-4">
+          <button class="btn btn-primary" onclick="continueLearning()">
             ${svgIc('play',14)} ${done>0?'Tiếp tục học':'Bắt đầu học ngay'}
           </button>
+          <select class="btn btn-ghost text-xs" style="width:auto;cursor:pointer" onchange="jumpToChapter(this.value); this.value=''">
+            <option value="">📚 Chọn chương...</option>
+            ${CHAPTERS.map(chap => {
+              const cl = Array.from({length:chap.lessons},(_,i)=>`${chap.id}.${i+1}`);
+              const cd = cl.filter(k=>progress.completedLessons.includes(k)).length;
+              const st = cd === chap.lessons ? '✅' : (cd > 0 ? '◐' : '○');
+              return `<option value="${chap.id}">${st} Chương ${chap.id}: ${chap.title} (${cd}/${chap.lessons})</option>`;
+            }).join('')}
+          </select>
         </div>
+        <div class="text-xs text-[var(--muted)] mb-10">Đã học: <strong class="text-white">${done}/${totalLessons}</strong> bài · Click vào chương bất kỳ để bắt đầu từ đó</div>
       </div>
       
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
@@ -197,8 +230,8 @@ function renderHome(){
               <span class="text-xs text-[var(--warn)]">${exam.timeLimit} phút</span>
             </div>
             <h3 class="font-bold mb-2 text-sm leading-snug">${exam.name}</h3>
-            <div class="text-xs text-[var(--muted)]">${exam.exercises.length} câu hỏi</div>
-            <div class="text-xs text-[var(--muted)]">${exam.description}</div>
+            <div class="text-xs text-[var(--muted)]">${exam.mcQuestions ? exam.mcQuestions.length + ' câu trắc nghiệm + ' + exam.exercises.length + ' bài tự luận' : exam.exercises.length + ' câu hỏi'}</div>
+            ${exam.source ? '<div class="text-[10px] text-[var(--muted)] italic mt-1 line-clamp-2">Nguồn: ' + exam.source + '</div>' : ''}
           </div>
         `).join('')}
       </div>
@@ -456,10 +489,11 @@ function renderExam(){
         <span class="text-[var(--warn)]">${svgIc('target',24)}</span>
         <h1 class="text-2xl font-black">${exam.name}</h1>
         <span class="chip">⏱ ${exam.timeLimit} phút</span>
-        <span class="chip">${exam.exercises.length} câu</span>
+        <span class="chip">${exam.mcQuestions ? exam.mcQuestions.length + ' TN + ' + exam.exercises.length + ' bài TL' : exam.exercises.length + ' câu'}</span>
         ${historyCount ? '<span class="chip" style="background:rgba(52,211,153,.12);color:var(--good);border-color:rgba(52,211,153,.3)">'+svgIc('code',12)+' '+historyCount+' phiên nộp</span>' : ''}
       </div>
-      <p class="text-sm text-[var(--muted)] mb-4">${exam.description}</p>
+      <p class="text-sm text-[var(--muted)] mb-1">${exam.description}</p>
+      ${exam.source ? '<div class="text-xs text-[var(--muted)] italic mb-4">Nguồn: ' + exam.source + '</div>' : ''}
 
       <!-- Scratch (Phase 7): chỉ 2 tabs Đề bài + Kết quả — khu nộp .sb3 nằm ngay dưới từng câu -->
       <div class="flex gap-2 mb-4 flex-wrap">
@@ -529,7 +563,26 @@ function renderExamQuestions(exam, examId){
 
 // TAB 2: Nộp bài — editor từng câu + terminal chạy thử + lưu code + nộp chấm (Phase 6: giữ editor/terminal khi chuyển tab)
 function renderExamSubmit(exam, examId){
-  let html = exam.exercises.map((ex, idx) => {
+  let html = '';
+  // PART I: Trắc nghiệm (if exam has mcQuestions)
+  if(exam.mcQuestions && exam.mcQuestions.length > 0){
+    html += '<div class="section-title text-lg font-black text-[var(--accent)] mb-4">Phần I: Trắc nghiệm (' + exam.mcQuestions.length + ' câu × 0.25đ = ' + (exam.mcQuestions.length * 0.25).toFixed(1) + 'đ)</div>';
+    exam.mcQuestions.forEach((q, qi) => {
+      const saved = getExamMcAnswer(examId, qi);
+      html += '<div class="glass rounded-lg p-3 mb-2" id="exam-mc-' + qi + '">';
+      html += '<div class="text-sm mb-2"><span class="font-black text-[var(--accent2)]">' + (qi+1) + '/</span> ' + escapeHtml(q.text) + '</div>';
+      html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1">';
+      q.options.forEach((opt, oi) => {
+        const checked = saved === oi ? 'checked' : '';
+        html += '<label class="flex items-center gap-2 p-1.5 rounded hover:bg-[var(--panel)] cursor-pointer text-xs"><input type="radio" name="exam-mc-' + examId + '-' + qi + '" value="' + oi + '" ' + checked + ' onchange="saveExamMcAnswer(\'' + examId + '\',' + qi + ',' + oi + ')" class="mc-radio"> ' + String.fromCharCode(65+oi) + '. ' + escapeHtml(opt) + '</label>';
+      });
+      html += '</div></div>';
+    });
+    html += '<div class="border-t border-[var(--line)] my-4"></div>';
+    html += '<div class="section-title text-lg font-black text-[var(--accent)] mb-4">Phần II: Tự luận (' + exam.exercises.length + ' bài × 5đ = ' + (exam.exercises.length * 5) + 'đ)</div>';
+  }
+  // PART II: Programming (existing)
+  html += exam.exercises.map((ex, idx) => {
     const lessonEx = EXERCISES[ex.lessonKey]
       ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
       : null;
@@ -611,11 +664,34 @@ function renderExamResults(exam, examId){
       <div class="flex gap-2 mb-4 flex-wrap">
         <button class="btn btn-ghost text-xs" onclick="downloadExamZip('${examId}')">${svgIc('download',13)} Tải ZIP bài làm</button>
         <button class="btn btn-ghost text-xs" onclick="retryExam('${examId}')">${svgIc('refresh',13)} Làm lại (giữ code + lịch sử)</button>
-      </div>
+      </div>`
 
+  // MC results section (if any)
+  const mcResult = session.results.find(r => r.type === 'mc');
+  if(mcResult){
+    html += `
+    <div class="glass rounded-lg p-3 mb-3">
+      <h4 class="font-black text-[var(--accent)] mb-2">Phần I: Trắc nghiệm</h4>
+      <div class="text-sm">${mcResult.score.toFixed(1)}/${mcResult.maxScore} điểm (${mcResult.results.filter(r => r.passed).length}/${mcResult.results.length} câu đúng)</div>
+      <div class="mt-2 space-y-1">
+        ${mcResult.results.map(r => {
+          const icon = r.passed ? '✅' : '❌';
+          const color = r.passed ? 'text-[var(--good)]' : 'text-[var(--bad)]';
+          return `
+          <div class="flex items-center gap-2 text-xs ${color}">
+            <span>${icon}</span>
+            <span>Câu ${r.question}: ${r.userAnswer !== null ? String.fromCharCode(65 + r.userAnswer) : 'Chưa chọn'} → ${r.correct !== null ? String.fromCharCode(65 + r.correct) : 'N/A'}</span>
+          </div>
+          `;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  html += `
       <div class="text-sm font-bold mb-2">Chi tiết từng câu:</div>`;
 
-  session.results.forEach((r, qi) => {
+  session.results.filter(r => r.type !== 'mc').forEach((r, qi) => {
     const lessonEx = EXERCISES[r.lessonKey] ? EXERCISES[r.lessonKey].find(e => e.id === r.exId) : null;
     const status = r.skipped ? 'BỎ TRỐNG' : (r.passed ? 'ACCEPTED' : 'WRONG ANSWER');
     const color = r.passed ? 'var(--good)' : (r.skipped ? 'var(--muted)' : 'var(--bad)');

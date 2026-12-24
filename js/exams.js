@@ -73,9 +73,26 @@ function loadExamStorage(){
 const examCodeStorage = loadExamStorage().code;   // { "exam1_0": "<code>", ... }
 const examHistory = loadExamStorage().history;     // { "exam1": [session, ...], ... } (append, max 50/đề)
 const examTerminalStorage = {};                   // { "exam1_0": "<html>", ... }
+const examMcStorage = {};                         // { "exam1_0": 1, "exam1_1": 3, ... } (MC answers)
 
 function getExamCode(examId, exIndex){
   return examCodeStorage[examId + '_' + exIndex] || '';
+}
+
+function getExamMcAnswer(examId, qIndex){
+  return examMcStorage[examId + '_' + qIndex];
+}
+
+function saveExamMcAnswer(examId, qIndex, answer){
+  const key = examId + '_' + qIndex;
+  examMcStorage[key] = answer;
+  try {
+    Progress.update('default', u => {
+      u.examMcStorage = u.examMcStorage || {};
+      u.examMcStorage[key] = answer;
+    });
+    localStorage.setItem('exam_mc_storage', JSON.stringify(examMcStorage));
+  } catch(e) { console.error('Exam MC save fail:', e); }
 }
 
 // Auto-save: ghi bộ nhớ + localStorage (gọi từ oninput của editor)
@@ -188,14 +205,45 @@ async function gradeExamQuestion(ex, code){
 
 // Nộp & chấm cả đề: chấm từng test từng câu → tạo phiên mới (append)
 // Scratch (Phase 7): không có code — dùng kết quả .sb3 đã chấm (gradeExamSb3, sb3.js)
+function gradeExamMc(examId){
+  const exam = EXAMS[examId];
+  if(!exam || !exam.mcQuestions) return { score: 0, maxScore: 0, results: [] };
+  
+  const answers = exam.mcQuestions.map((_, i) => getExamMcAnswer(examId, i));
+  const correct = exam.mcQuestions.map((q, i) => {
+    const userAnswer = answers[i];
+    const ans = (q.correct != null ? q.correct : q.a);
+    return userAnswer !== null && userAnswer === ans;
+  });
+  const score = correct.filter(c => c).length * 0.25;
+  
+  return {
+    type: 'mc',
+    passed: correct.every(c => c),
+    score,
+    maxScore: exam.mcQuestions.length * 0.25,
+    results: exam.mcQuestions.map((q, i) => ({
+      question: i+1,
+      correct: (q.correct != null ? q.correct : q.a),
+      userAnswer: answers[i],
+      passed: correct[i]
+    }))
+  };
+}
+
 async function submitAllExamAnswers(examId){
   const exam = EXAMS[examId];
   if(!exam) return;
   if((typeof getLang === 'function') && getLang() === 'scratch'){
     return submitScratchExamAnswers(examId);
   }
+  
+  // Grade MC part
+  const mcResult = gradeExamMc(examId);
+  
+  // Grade programming part
   const results = [];
-  let totalScore = 0, maxScore = 0;
+  let totalScore = mcResult.score, maxScore = mcResult.maxScore;
   for(let idx = 0; idx < exam.exercises.length; idx++){
     const ex = exam.exercises[idx];
     const code = getExamCode(examId, idx);
@@ -205,18 +253,25 @@ async function submitAllExamAnswers(examId){
       ? EXERCISES[ex.lessonKey].find(e => e.id === ex.exId)
       : null;
     if(lessonEx){
-      totalScore += r.score;
-      maxScore += lessonEx.points;
+      if(exam.mcQuestions){
+        totalScore += r.score / Math.max(1, lessonEx.points) * 5;
+        maxScore += 5;
+      } else {
+        totalScore += r.score;
+        maxScore += lessonEx.points;
+      }
     }
   }
+  if(totalScore > maxScore) totalScore = maxScore;
+
   appendExamSession(examId, {
     at: Date.now(),
     lang: (typeof getLang === 'function') ? getLang() : 'cpp',
-    score: totalScore,
-    maxScore: maxScore,
-    passedCount: results.filter(r => r.passed).length,
-    total: results.length,
-    results: results
+    score: Math.round(totalScore * 100) / 100,
+    maxScore: Math.round(maxScore * 100) / 100,
+    passedCount: [mcResult, ...results].filter(r => r.passed).length,
+    total: 1 + results.length,
+    results: [mcResult, ...results]
   });
   STATE.examLastSession = examHistory[examId].length - 1;
   STATE.examTab = 'results';
@@ -228,8 +283,10 @@ async function submitAllExamAnswers(examId){
 async function submitScratchExamAnswers(examId){
   const exam = EXAMS[examId];
   if(!exam) return;
-  const results = [];
-  let totalScore = 0, maxScore = 0;
+  const mcResult = gradeExamMc(examId);
+  const results = [mcResult];
+  let totalScore = mcResult.score, maxScore = mcResult.maxScore;
+  // Format đề chuẩn: phần tự luận = 5đ/bài (đề có MC). Đề cũ (không MC) giữ thang điểm bài tập.
   for(let idx = 0; idx < exam.exercises.length; idx++){
     const ex = exam.exercises[idx];
     const lessonEx = EXERCISES[ex.lessonKey]
@@ -250,13 +307,19 @@ async function submitScratchExamAnswers(examId){
           fileName: null };
     results.push(r);
     if(lessonEx){
-      totalScore += r.score;
-      maxScore += lessonEx.points;
+      if(exam.mcQuestions){
+        totalScore += r.score / Math.max(1, lessonEx.points) * 5;
+        maxScore += 5;
+      } else {
+        totalScore += r.score;
+        maxScore += lessonEx.points;
+      }
     }
   }
+  if(totalScore > maxScore) totalScore = maxScore;
   appendExamSession(examId, {
     at: Date.now(), lang: 'scratch',
-    score: totalScore, maxScore: maxScore,
+    score: Math.round(totalScore * 100) / 100, maxScore: Math.round(maxScore * 100) / 100,
     passedCount: results.filter(r => r.passed).length,
     total: results.length,
     results: results
