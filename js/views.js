@@ -37,7 +37,18 @@ function continueLearning(){
 function jumpToChapter(chapId){
   const id = parseInt(chapId);
   if(!id || !CHAPTERS.find(c => c.id === id)) return;
-  navigate('lesson', { lesson: id + '.1' });
+  if(isChapterUnlocked(id)){
+    navigate('lesson', { lesson: id + '.1' });
+    return;
+  }
+  // Chapter locked → show entry assessment
+  const assessment = getEntryAssessment(id);
+  if(assessment){
+    STATE.entryAssessmentChap = id;
+    STATE.currentView = 'entryAssessment';
+    render();
+    return;
+  }
 }
 
 function render(){
@@ -148,6 +159,7 @@ function renderMain(){
     case 'home': return renderHome();
     case 'lesson': return renderLesson();
     case 'exam': return renderExam();
+    case 'entryAssessment': return renderEntryAssessment();
     default: return renderHome();
   }
 }
@@ -184,11 +196,28 @@ function renderHome(){
           <select class="btn btn-ghost text-xs" style="width:auto;cursor:pointer" onchange="jumpToChapter(this.value); this.value=''">
             <option value="">📚 Chọn chương...</option>
             ${CHAPTERS.map(chap => {
-              const cl = Array.from({length:chap.lessons},(_,i)=>`${chap.id}.${i+1}`);
-              const cd = cl.filter(k=>progress.completedLessons.includes(k)).length;
-              const st = cd === chap.lessons ? '✅' : (cd > 0 ? '◐' : '○');
-              return `<option value="${chap.id}">${st} Chương ${chap.id}: ${chap.title} (${cd}/${chap.lessons})</option>`;
-            }).join('')}
+          const chapLessons = Array.from({length:chap.lessons},(_,i)=>`${chap.id}.${i+1}`);
+          const chapDone = chapLessons.filter(k=>progress.completedLessons.includes(k)).length;
+          const chapPercent = (chapDone/chap.lessons*100).toFixed(0);
+          const status = getChapterStatus(chap.id);
+          const statusIcon = status === 'validated' ? 'check' : status === 'completed' ? 'check' : status === 'unlocked' ? 'unlock' : 'lock';
+          const statusColor = status === 'validated' ? 'from-green-500 to-emerald-400' : status === 'completed' ? 'from-indigo-500 to-cyan-400' : status === 'unlocked' ? 'from-amber-500 to-orange-400' : 'from-gray-500 to-gray-400';
+          const statusText = status === 'validated' ? 'Đã xác nhận' : status === 'completed' ? 'Hoàn thành' : status === 'unlocked' ? 'Đã mở khóa' : 'Khóa';
+          const statusTextClass = status === 'validated' ? 'text-[var(--good)]' : status === 'completed' ? 'text-[var(--accent2)]' : status === 'unlocked' ? 'text-[var(--warn)]' : 'text-[var(--muted)]';
+          const onClick = status === 'locked' ? 'jumpToChapter(' + chap.id + ')' : 'navigate(' + "'" + 'lesson' + "'" + ',{lesson:' + "'" + chap.id + '.1' + "'" + '})';
+          
+          return `<div class="chapter-card" onclick="${onClick}">
+            <div class="flex items-start justify-between mb-2">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br ${statusColor} flex items-center justify-center font-black text-white">
+                ${status === 'validated' ? svgIc('check',20) : svgIc(statusIcon,20)}
+              </div>
+              <span class="text-xs ${statusTextClass}">${statusText}</span>
+            </div>
+            <h3 class="font-bold mb-2 text-sm leading-snug">${chap.title}</h3>
+            <div class="progress-bar mb-1"><div class="progress-fill" style="width:${chapPercent}%"></div></div>
+            <div class="text-xs ${status === 'validated' ? 'text-[var(--good)]' : 'text-[var(--muted)]'}">${chapPercent}% hoàn thành</div>
+          </div>`;
+        }).join('')}
           </select>
         </div>
         <div class="text-xs text-[var(--muted)] mb-10">Đã học: <strong class="text-white">${done}/${totalLessons}</strong> bài · Click vào chương bất kỳ để bắt đầu từ đó</div>
