@@ -1,12 +1,9 @@
 // ============================================================
 // ENTRY ASSESSMENT UI — interface for the entry assessment view
+// C++/Python/Java: IDE + Run/Submit (compileAndRun)
+// Scratch: ô nhập đáp án số (Scratch không chấm tự động)
+// svgIc/escapeHtml dùng chung từ icons.js & main.js (load trước)
 // ============================================================
-
-function escapeHtml(s) { if(s === null || s === undefined) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-function svgIc(name, size) {
-  return "<svg width='" + (size || 16) + "' height='" + (size || 16) + "'><rect width='100%' height='100%' fill='gray'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='10'>" + name + "</text></svg>";
-}
 
 function renderEntryAssessment() {
   var chapId = STATE.entryAssessmentChap;
@@ -20,7 +17,13 @@ function renderEntryAssessment() {
   var lang = getLang();
   var starter = q.starterCode && q.starterCode[lang] ? q.starterCode[lang] : "";
   var progress = getProgress();
-  var savedCode = (progress.entryAssessmentCode && progress.entryAssessmentCode[chapId]) || starter;
+  var savedCode = (progress.entryAssessmentCode && progress.entryAssessmentCode[chapId + '_' + lang]) || starter;
+  var savedAnswer = (progress.entryAssessmentAnswer && progress.entryAssessmentAnswer[chapId + '_' + lang]) || "";
+  var expected = (q.tests && q.tests.length ? q.tests[0].expected : null);
+
+  var chapTitle = '';
+  var ch = CHAPTERS.find(function(c) { return c.id === chapId; });
+  if (ch) chapTitle = ch.title;
 
   var html = "" +
     "<div class='fade-in max-w-[1500px] mx-auto px-4 lg:px-8 py-6'>" +
@@ -28,19 +31,26 @@ function renderEntryAssessment() {
     "    <div class='flex items-center gap-3 mb-2 flex-wrap'>" +
     "      <span class='text-[var(--warn)]'>" + svgIc('target',24) + "</span>" +
     "      <h1 class='text-2xl font-black'>" + escapeHtml(assessment.title) + "</h1>" +
-    "      <span class='chip'>Chương " + chapId + ": " + escapeHtml(CHAPTERS.find(function(c) { return c.id === chapId; }).title) + "</span>" +
+    "      <span class='chip'>Chương " + chapId + ": " + escapeHtml(chapTitle) + "</span>" +
     "    </div>" +
     "    <p class='text-sm text-[var(--muted)] mb-4'>" + escapeHtml(assessment.desc) + "</p>" +
     "    <p class='text-base font-bold mb-4'>" + escapeHtml(q.text) + "</p>" +
     (q.hint && q.hint[lang] ? "<div class='bg-[rgba(249,250,211,.15)] border border-[rgba(249,250,211,.3)] rounded-lg p-3 mb-4 text-sm'>" + svgIc('bulb',14) + " <strong>Gợi ý:</strong> " + escapeHtml(q.hint[lang]) + "</div>" : "") +
-    "    <div class='ide-wrap mb-4'>" +
-    "      <div class='ide-gutter' id='ea-gut'></div>" +
-    "      <textarea class='code' id='ea-code' spellcheck='false' wrap='off' autocomplete='off' autocapitalize='off' autocorrect='off' aria-label='Code'>" + escapeHtml(savedCode) + "</textarea>" +
-    "    </div>" +
-    "    <div class='mt-2 mb-2 text-xs text-[var(--muted)]'>Run để thử, Submit để chấm bài đánh giá.</div>" +
+    (lang === 'scratch'
+      ? "      <div class='mb-4'>" +
+    "        <label class='block text-sm font-bold mb-2'>Đáp án của bạn (gõ số):</label>" +
+    "        <input id='ea-answer' class='w-full bg-[var(--panel)] border border-[var(--line)] rounded-lg px-3 py-2 text-lg font-mono' type='text' inputmode='numeric' value='" + escapeHtml(savedAnswer) + "' placeholder='Gõ đáp án ở đây'>" +
+    "      </div>"
+      : "      <div class='ide-wrap mb-4'>" +
+    "        <div class='ide-gutter' id='ea-gut'></div>" +
+    "        <textarea class='code' id='ea-code' spellcheck='false' wrap='off' autocomplete='off' autocapitalize='off' autocorrect='off' aria-label='Code'>" + escapeHtml(savedCode) + "</textarea>" +
+    "      </div>" +
+    "      <div class='mt-2 mb-2 text-xs text-[var(--muted)]'>Run để thử, Submit để chấm bài đánh giá.</div>") +
     "    <div class='flex gap-2 mb-4'>" +
-    "      <button class='btn btn-ghost' onclick='runEntryAssessment(" + chapId + ")'>" + svgIc('play',13) + " Run</button>" +
-    "      <button class='btn btn-primary' onclick='submitEntryAssessment(" + chapId + ")'>" + svgIc('send',13) + " Submit & Chấm</button>" +
+    (lang === 'scratch'
+      ? "      <button class='btn btn-primary' onclick='submitEntryAssessment(" + chapId + ")'>" + svgIc('send',13) + " Submit & Chấm</button>"
+      : "      <button class='btn btn-ghost' onclick='runEntryAssessment(" + chapId + ")'>" + svgIc('play',13) + " Run</button>" +
+    "      <button class='btn btn-primary' onclick='submitEntryAssessment(" + chapId + ")'>" + svgIc('send',13) + " Submit & Chấm</button>") +
     "      <button class='btn btn-ghost' onclick='navigate(\'home\')'>" + svgIc('x',13) + " Hủy</button>" +
     "    </div>" +
     "    <div class='ex-ide-output mt-2' id='ea-output'>" +
@@ -55,13 +65,15 @@ function renderEntryAssessment() {
 }
 
 function runEntryAssessment(chapId) {
+  var lang = getLang();
+  if (lang === 'scratch') return;
   var assessment = getEntryAssessment(chapId);
   var q = assessment.question;
   var code = document.getElementById('ea-code').value;
 
   Progress.update('default', function(u) {
     if (!u.entryAssessmentCode) u.entryAssessmentCode = {};
-    u.entryAssessmentCode[chapId] = code;
+    u.entryAssessmentCode[chapId + '_' + lang] = code;
   });
 
   var outEl = document.getElementById('ea-output');
@@ -80,17 +92,69 @@ function runEntryAssessment(chapId) {
 function submitEntryAssessment(chapId) {
   var assessment = getEntryAssessment(chapId);
   var q = assessment.question;
-  var code = document.getElementById('ea-code').value;
   var lang = getLang();
   var outEl = document.getElementById('ea-output');
 
+  if (lang === 'scratch') {
+    // Scratch không có compiler → chấm bằng ô đáp án số
+    var answerEl = document.getElementById('ea-answer');
+    var userAnswer = answerEl ? answerEl.value.trim() : '';
+
+    Progress.update('default', function(u) {
+      if (!u.entryAssessmentAnswer) u.entryAssessmentAnswer = {};
+      u.entryAssessmentAnswer[chapId + '_' + lang] = userAnswer;
+    });
+
+    var expected = q.tests && q.tests.length ? q.tests[0].expected : null;
+    var passed = expected !== null && userAnswer !== '' && userAnswer === expected.trim();
+    var score = passed ? q.points : 0;
+
+    Progress.update('default', function(u) {
+      if (!u.entryAssessments) u.entryAssessments = {};
+      u.entryAssessments['chap' + chapId] = {
+        chapId: chapId,
+        passed: passed,
+        score: score,
+        at: Date.now(),
+        lang: lang
+      };
+    });
+
+    var html = '<div class="mb-2 font-bold ' + (passed ? 'text-[var(--good)]' : 'text-[var(--bad)]') + '">';
+    html += passed ? svgIc('check',14) + ' ĐÚNG!' : svgIc('warn',14) + ' CHƯA ĐÚNG';
+    html += '</div>';
+    html += '<div class="test-detail"><div>Đáp án của bạn: <code class="text-' + (passed ? '[var(--good)]' : '[var(--bad)]') + '">' + escapeHtml(userAnswer || '(trống)') + '</code></div>';
+    if (!passed && expected !== null) html += '<div>Mong đợi: <code class="text-[var(--good)]">' + escapeHtml(expected) + '</code></div>';
+    html += '</div>';
+
+    outEl.innerHTML = html;
+
+    if (passed) {
+      html += '<div class="mt-3 p-2 rounded bg-[rgba(52,211,153,.1)] border border-[rgba(52,211,153,.3)]">' +
+        '<div class="font-bold text-[var(--good)] mb-2">' + svgIc('trophy',14) + ' Bạn đã vượt qua đánh giá chương ' + chapId + '</div>' +
+        '<button class="btn btn-primary" onclick="confirmValidateChapter(' + chapId + ')">' + svgIc('check',13) + ' Xác nhận & mở khóa chương trước</button>' +
+        '<button class="btn btn-ghost" onclick="navigate(\'home\')">' + svgIc('x',13) + ' Đóng</button>' +
+        '</div>';
+      outEl.innerHTML = html;
+    } else {
+      html += '<div class="mt-3 p-2 rounded bg-[rgba(248,113,113,.1)] text-[var(--bad)] text-xs">' +
+        svgIc('warn',13) + ' Bạn chưa đạt yêu cầu. Hãy xem lại gợi ý và nộp lại.' +
+        '</div>';
+      outEl.innerHTML = html;
+    }
+    return;
+  }
+
+  // C++ / Python / Java — chấm bằng compileAndRun
+  var code = document.getElementById('ea-code').value;
+
   outEl.innerHTML = '<span class="text-[var(--accent)]">Đang chấm bài...</span>';
 
-  var passedCount = 0;
-  var results = [];
-  var compileError = null;
-
   (async function() {
+    var passedCount = 0;
+    var results = [];
+    var compileError = null;
+
     for (var i = 0; i < q.tests.length; i++) {
       var test = q.tests[i];
       try {
@@ -110,14 +174,13 @@ function submitEntryAssessment(chapId) {
         }
 
         var actual = data ? (data.stdout || []).map(function(s) { return s.text; }).join('').replace(/\n+$/,'') : '';
-        var expected = test.expected === '__ANY__' ? actual : test.expected;
-        var passed = test.expected === '__ANY__' ? actual.trim().length > 0 : (actual.trim() === expected.trim());
+        var passed = (actual.trim() === test.expected.trim());
 
         if (passed) passedCount++;
         results.push({
           testIdx: i,
           input: test.input,
-          expected: test.expected === '__ANY__' ? '(bất kỳ)' : test.expected,
+          expected: test.expected,
           actual: actual,
           passed: passed,
           hint: q.hint ? q.hint[lang] : ''
@@ -160,6 +223,7 @@ function submitEntryAssessment(chapId) {
       html += '<div class="test-detail">';
       html += '<div>Mong đợi: <code class="text-[var(--good)]">' + escapeHtml(tr.expected) + '</code></div>';
       html += '<div>Thực tế: <code class="text-' + (tr.passed ? '[var(--good)]' : '[var(--bad)]') + '">' + escapeHtml(tr.actual || '(trống)') + '</code></div>';
+      if (tr.hint && !tr.passed) html += '<div class="text-xs mt-1 text-[var(--warn)]">' + escapeHtml(tr.hint) + '</div>';
       html += '</div></div></div>';
     });
 
@@ -186,7 +250,6 @@ function submitEntryAssessment(chapId) {
 }
 
 function confirmValidateChapter(chapId) {
-  var result = { passed: true, score: getProgress().entryAssessments['chap' + chapId].score, lang: getLang() };
   var res = validateStartingChapter(chapId);
   Progress.update('default', function(u) {
     u.startChapter = chapId;

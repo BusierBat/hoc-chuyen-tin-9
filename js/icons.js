@@ -16,6 +16,8 @@ const ICONS_PATH = {
   download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   refresh:'<path d="M20 11A8 8 0 1 0 18.5 16M20 4v7h-7"/>',
   play:'<path fill="currentColor" stroke="none" d="M7 4.5v15l13-7.5-13-7.5z"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 4-4h4"/>',
   lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5H5a3 3 0 0 0 3 4M16 5h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4v4"/>',
   warn:'<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9v5M12 17.5v.01"/>',

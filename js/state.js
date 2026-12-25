@@ -113,10 +113,12 @@ function getChaptersToUnlock(targetChapId){
 }
 function getEntryAssessment(chapId){
   if(chapId <= 1) return null
-  const key = "chap" + chapId
+  const base = ENTRY_ASSESSMENTS[chapId] || null
+  if(!base) return null
   const p = getProgress()
-  if(p.entryAssessments && p.entryAssessments[key]) return p.entryAssessments[key]
-  return ENTRY_ASSESSMENTS[chapId] || null
+  const saved = (p.entryAssessments && p.entryAssessments["chap" + chapId]) || null
+  if(saved) return Object.assign({}, base, { lastSaved: saved })
+  return base
 }
 function saveEntryAssessment(chapId, result){
   Progress.update("default", u => {

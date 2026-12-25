@@ -49,6 +49,8 @@ function jumpToChapter(chapId){
     render();
     return;
   }
+  // Chưa có bài đánh giá cho chương này → về home (thẻ chương vẫn hiện trạng thái khóa)
+  navigate('home');
 }
 
 function render(){

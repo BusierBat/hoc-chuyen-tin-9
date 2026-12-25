@@ -23,7 +23,6 @@ ENTRY_ASSESSMENTS[3] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '54' },
       { input: '', expected: '54' }
     ],
     points: 10,
@@ -53,7 +52,6 @@ ENTRY_ASSESSMENTS[5] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '2418' },
       { input: '', expected: '2418' }
     ],
     points: 10,
@@ -83,7 +81,6 @@ ENTRY_ASSESSMENTS[7] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '15' },
       { input: '', expected: '15' }
     ],
     points: 10,
@@ -113,7 +110,6 @@ ENTRY_ASSESSMENTS[8] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '30' },
       { input: '', expected: '30' }
     ],
     points: 10,
@@ -143,7 +139,6 @@ ENTRY_ASSESSMENTS[10] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '3' },
       { input: '', expected: '3' }
     ],
     points: 10,
@@ -173,7 +168,6 @@ ENTRY_ASSESSMENTS[12] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '30' },
       { input: '', expected: '30' }
     ],
     points: 10,
@@ -203,7 +197,6 @@ ENTRY_ASSESSMENTS[14] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '15' },
       { input: '', expected: '15' }
     ],
     points: 10,
@@ -233,7 +226,6 @@ ENTRY_ASSESSMENTS[16] = {
       scratch: null
     },
     tests: [
-      { input: '', expected: '2' },
       { input: '', expected: '2' }
     ],
     points: 10,
@@ -243,5 +235,239 @@ ENTRY_ASSESSMENTS[16] = {
       java: 'Dùng vòng lặp for, đếm số phần tử a[i] > 5.'
     },
     rubric: [ { desc: "Code đúng kết quả 2", weight: 100 } ]
+  }
+};
+
+
+
+// Chương 2: cần hiểu cú pháp chương trình C++ cơ bản (chương 1)
+ENTRY_ASSESSMENTS[2] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 2",
+  desc: "Kiểm tra kiến thức về kiểu dữ liệu và phép chia số nguyên cần thiết để học Biến & Toán tử.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap2",
+    text: "Trong C++, với int a = 7, int b = 2, kết quả của biểu thức a / b là bao nhiêu? (Lưu ý: đây là phép chia số nguyên, kết quả được làm tròn xuống.)",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\nusing namespace std;\nint main(){ int a = 7, b = 2; return 0; }",
+      python: "a = 7\nb = 2\n",
+      java: "public class Main { public static void main(String[] args) { int a = 7, b = 2; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '3' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'Phép chia số nguyên C++ chỉ lấy phần nguyên: 7 / 2 = 3 (bỏ phần thập phân).',
+      python: 'Lưu ý: Python // mới là chia lấy phần nguyên (7 // 2 = 3). Dấu / trong Python cho 3.5.',
+      java: 'Phép chia số nguyên Java chỉ lấy phần nguyên: 7 / 2 = 3.'
+    },
+    rubric: [ { desc: "Đúng kết quả 3", weight: 100 } ]
+  }
+};
+
+// Chương 4: cần hiểu biến & điều kiện (chương 1-3)
+ENTRY_ASSESSMENTS[4] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 4",
+  desc: "Kiểm tra tư duy truy vết tuần tự, nền tảng để học vòng lặp.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap4",
+    text: "Hộp số x có giá trị ban đầu là 1. Bạn lặp lại đúng 5 lần: x = x * 2. Sau khi kết thúc, giá trị của x là bao nhiêu?",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\nusing namespace std;\nint main(){ int x = 1; return 0; }",
+      python: "x = 1\n",
+      java: "public class Main { public static void main(String[] args) { int x = 1; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '32' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'Truy vết: 1 → 2 → 4 → 8 → 16 → 32. Mỗi lần lặp x nhân đôi.',
+      python: 'Truy vết: 1 → 2 → 4 → 8 → 16 → 32.',
+      java: 'Truy vết: 1 → 2 → 4 → 8 → 16 → 32.'
+    },
+    rubric: [ { desc: "Đúng kết quả 32", weight: 100 } ]
+  }
+};
+
+// Chương 6: cần hiểu vòng lặp & xử lý tuần tự (chương 1-5)
+ENTRY_ASSESSMENTS[6] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 6",
+  desc: "Kiểm tra tư duy đếm và duyệt phần tử, nền tảng để học xâu ký tự.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap6",
+    text: "Xét xâu 'PentiumStudio'. Có bao nhiêu chữ cái in hoa trong xâu?",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\n#include <string>\nusing namespace std;\nint main(){ string s = \"PentiumStudio\"; return 0; }",
+      python: "s = \"PentiumStudio\"\n",
+      java: "public class Main { public static void main(String[] args) { String s = \"PentiumStudio\"; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '2' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'Duyệt từng ký tự, kiểm tra toupper(c) == c. P và S là hai chữ in hoa.',
+      python: 'Duyệt chuỗi, kiểm tra c.isupper(). P và S là hai chữ in hoa.',
+      java: 'Duyệt chuỗi, kiểm tra Character.isUpperCase(c). P và S là hai chữ in hoa.'
+    },
+    rubric: [ { desc: "Đúng kết quả 2", weight: 100 } ]
+  }
+};
+
+// Chương 9: cần hiểu mảng & duyệt phần tử (chương 1-8)
+ENTRY_ASSESSMENTS[9] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 9",
+  desc: "Kiểm tra kỹ năng tìm min/max trên mảng, nền tảng để học Struct & Pair.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap9",
+    text: "Cho mảng 4 phần tử: [8, 3, 1, 4]. Chênh lệch giữa phần tử lớn nhất và phần tử nhỏ nhất trong mảng là bao nhiêu?",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\nusing namespace std;\nint main(){ int a[4] = {8, 3, 1, 4}; return 0; }",
+      python: "a = [8, 3, 1, 4]\n",
+      java: "public class Main { public static void main(String[] args) { int[] a = {8, 3, 1, 4}; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '7' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'max = 8, min = 1 → 8 - 1 = 7.',
+      python: 'max(a) - min(a) = 8 - 1 = 7.',
+      java: 'Tìm max và min rồi trừ: 8 - 1 = 7.'
+    },
+    rubric: [ { desc: "Đúng kết quả 7", weight: 100 } ]
+  }
+};
+
+// Chương 11: cần hiểu vector, queue (chương 1-10)
+ENTRY_ASSESSMENTS[11] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 11",
+  desc: "Kiểm tra tư duy khử trùng lặp (set/map), nền tảng để học STL set, map.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap11",
+    text: "Cho dãy [5, 3, 5, 1, 3, 5, 1]. Có bao nhiêu giá trị KHÁC NHAU xuất hiện trong dãy?",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\nusing namespace std;\nint main(){ int a[7] = {5, 3, 5, 1, 3, 5, 1}; return 0; }",
+      python: "a = [5, 3, 5, 1, 3, 5, 1]\n",
+      java: "public class Main { public static void main(String[] args) { int[] a = {5, 3, 5, 1, 3, 5, 1}; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '3' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'Các giá trị khác nhau: 5, 3, 1 → đúng 3 giá trị.',
+      python: 'len(set(a)) = 3.',
+      java: 'Các giá trị khác nhau: 5, 3, 1 → đúng 3 giá trị.'
+    },
+    rubric: [ { desc: "Đúng kết quả 3", weight: 100 } ]
+  }
+};
+
+// Chương 13: cần hiểu duyệt, lặp, chia nhỏ vấn đề (chương 1-12)
+ENTRY_ASSESSMENTS[13] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 13",
+  desc: "Kiểm tra tư duy tích lũy tuần tự (nền móng của đệ quy), cần thiết để học Đệ quy & Quay lui.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap13",
+    text: "Giai thừa 6! = 1 × 2 × 3 × 4 × 5 × 6. Giá trị của 6! là bao nhiêu?",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\nusing namespace std;\nint main(){ int res = 1; return 0; }",
+      python: "res = 1\n",
+      java: "public class Main { public static void main(String[] args) { int res = 1; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '720' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'Tích lũy trong vòng lặp: 1 → 2 → 6 → 24 → 120 → 720.',
+      python: 'Tích lũy trong vòng lặp: 1 → 2 → 6 → 24 → 120 → 720.',
+      java: 'Tích lũy trong vòng lặp: 1 → 2 → 6 → 24 → 120 → 720.'
+    },
+    rubric: [ { desc: "Đúng kết quả 720", weight: 100 } ]
+  }
+};
+
+// Chương 15: cần hiểu DP cơ bản, mảng (chương 1-14)
+ENTRY_ASSESSMENTS[15] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 15",
+  desc: "Kiểm tra tư duy truy vết công thức đệ hồi, nền tảng để học Quy hoạch động nâng cao.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap15",
+    text: "Dãy Fibonacci: F(1) = 1, F(2) = 1, F(n) = F(n-1) + F(n-2) với n ≥ 3. Giá trị của F(10) là bao nhiêu?",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\nusing namespace std;\nint main(){ int a = 1, b = 1; return 0; }",
+      python: "a, b = 1, 1\n",
+      java: "public class Main { public static void main(String[] args) { int a = 1, b = 1; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '55' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'Truy vết: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55 → F(10) = 55.',
+      python: 'Truy vết: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55 → F(10) = 55.',
+      java: 'Truy vết: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55 → F(10) = 55.'
+    },
+    rubric: [ { desc: "Đúng kết quả 55", weight: 100 } ]
+  }
+};
+
+// Chương 17: cần hiểu tổng hợp kiến thức (chương 1-16)
+ENTRY_ASSESSMENTS[17] = {
+  title: "Đánh giá kiến thức nền tảng để bắt đầu Chương 17",
+  desc: "Kiểm tra tư duy hình học cơ bản (định lý Py-ta-go), nền tảng để học Hình học tính toán.",
+  timeLimit: null,
+  lang: null,
+  question: {
+    id: "q_chap17",
+    text: "Cho hình chữ nhật có chiều rộng a = 3 và chiều cao b = 4. Độ dài đường chéo của hình chữ nhật là bao nhiêu?",
+    type: "code",
+    starterCode: {
+      cpp: "#include <iostream>\nusing namespace std;\nint main(){ int a = 3, b = 4; return 0; }",
+      python: "a, b = 3, 4\n",
+      java: "public class Main { public static void main(String[] args) { int a = 3, b = 4; } }",
+      scratch: null
+    },
+    tests: [
+      { input: '', expected: '5' }
+    ],
+    points: 10,
+    hint: {
+      cpp: 'Định lý Py-ta-go: c = sqrt(a*a + b*b) = sqrt(9 + 16) = 5.',
+      python: 'Định lý Py-ta-go: c = (a**2 + b**2)**0.5 = 5.',
+      java: 'Định lý Py-ta-go: c = Math.sqrt(a*a + b*b) = 5.'
+    },
+    rubric: [ { desc: "Đúng kết quả 5", weight: 100 } ]
   }
 };
